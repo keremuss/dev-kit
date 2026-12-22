@@ -13,7 +13,10 @@ function Get-DevKurElevationCommand {
     param([string]$ScriptPath, [string]$OriginSid)
 
     if ($OriginSid -notmatch '\AS-1-[0-9-]+\z') { throw 'InvalidSid' }
-    $run = if ($ScriptPath) { "& '$($ScriptPath.Replace("'", "''"))'" } else { "irm $DevKurScriptUrl | iex" }
+    $run = if ($ScriptPath) { "& '$($ScriptPath.Replace("'", "''"))'" } else {
+        # The elevated console is hidden, so a failed download needs its own message.
+        "try { irm $DevKurScriptUrl | iex } catch { Add-Type -AssemblyName PresentationFramework; [void][Windows.MessageBox]::Show([string]`$_, 'DevKur') }"
+    }
     "`$DevKurOriginSid='$OriginSid'; $run"
 }
 
