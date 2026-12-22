@@ -12,7 +12,7 @@ Describe 'Windows version' {
 Describe 'Elevation' {
     It 'builds the remote command' {
         $command = Get-DevKurElevationCommand '' 'S-1-5-21-1'
-        $command | Should -Match ([regex]::Escape("`$DevKurOriginSid='S-1-5-21-1'; try { irm https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1 | iex } catch"))
+        $command | Should -Match ([regex]::Escape("`$DevKurOriginSid='S-1-5-21-1'; try { irm https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1 | iex } catch"))
         $command | Should -Not -Match '"'
     }
     It 'escapes quotes in local path' {

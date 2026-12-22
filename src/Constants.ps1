@@ -1,5 +1,5 @@
 # Single source for addresses and limits.
-$DevKurRepo = 'keremuss/devkur'
+$DevKurRepo = 'keremuss/dev-kit'
 $DevKurScriptUrl = "https://github.com/$DevKurRepo/releases/latest/download/devkur.ps1"
 $DevKurListRepo = 'devkur-list'
 $DevKurListFile = 'devkur.json'

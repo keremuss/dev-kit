@@ -19,7 +19,7 @@ DevKur stores no passwords or tokens and sends no usage data.
 ## Bad release: how to go back
 
 1. `gh release delete vX.Y.Z --yes`. The previous release becomes "latest" at once, so the public command serves it again.
-2. Check: `curl.exe -sIL https://github.com/keremuss/devkur/releases/latest`
+2. Check: `curl.exe -sIL https://github.com/keremuss/dev-kit/releases/latest`
 3. Fix, then publish a new version number. Never reuse a tag.
 
 To try a version without reaching users, tag it as a pre-release, for example `v1.2.0-rc.1`.

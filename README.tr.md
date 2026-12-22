@@ -11,7 +11,7 @@ Bilgisayara format mı attın? CMD'ye tek satır yapıştır, yazılımcı araç
 CMD veya PowerShell aç ve yapıştır:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1 | iex"
 ```
 
 Windows bir kez izin ister, sonra pencere açılır. Windows 10 (1809 veya sonrası) ya da Windows 11 gerekir. Önceden bir şey kurman gerekmez: Windows Paket Yöneticisi (winget) yoksa DevKur onu hazırlar.
@@ -33,8 +33,8 @@ DevKur hiçbir zaman parola veya token istemez. Listen herkese açıktır ve yal
 ## Çalıştırmadan önce kontrol et
 
 ```
-curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1
-curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1.sha256
+curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1
+curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1.sha256
 certutil -hashfile devkur.ps1 SHA256
 type devkur.ps1.sha256
 ```

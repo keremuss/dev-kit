@@ -11,7 +11,7 @@ Just formatted your PC? Paste one line into CMD, tick your developer tools, and 
 Open CMD or PowerShell and paste:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1 | iex"
 ```
 
 Windows asks for permission once, then the window opens. Needs Windows 10 (1809 or later) or Windows 11. Nothing else has to be installed first: if Windows Package Manager (winget) is missing, DevKur sets it up.
@@ -33,8 +33,8 @@ DevKur never asks for a password or token. Your list is public and holds only ap
 ## Check before running
 
 ```
-curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1
-curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1.sha256
+curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1
+curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkur.ps1.sha256
 certutil -hashfile devkur.ps1 SHA256
 type devkur.ps1.sha256
 ```
