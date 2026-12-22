@@ -1,0 +1,56 @@
+# DevKur
+
+[English](README.md)
+
+Bilgisayara format mı attın? CMD'ye tek satır yapıştır, yazılımcı araçlarını işaretle, hepsini son sürümleriyle tek tıkla kur.
+
+![DevKur penceresi](docs/screenshot-tr.png)
+
+## Başla
+
+CMD veya PowerShell aç ve yapıştır:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1 | iex"
+```
+
+Windows bir kez izin ister, sonra pencere açılır. Windows 10 (1809 veya sonrası) ya da Windows 11 gerekir. Önceden bir şey kurman gerekmez: Windows Paket Yöneticisi (winget) yoksa DevKur onu hazırlar.
+
+> **Ne çalıştırdığını bil.** Bu komut bir betik indirir ve yönetici olarak çalıştırır; yani bu depoya güvenmiş olursun. Önce okumak istersen [Çalıştırmadan önce kontrol et](#çalıştırmadan-önce-kontrol-et) bölümüne bak.
+
+## Kendi listen
+
+Seçimini bir kez kaydet, her formattan sonra geri getir.
+
+1. Uygulamalarını seç, GitHub kullanıcı adını yaz ve **Listemi kaydet** düğmesine bas.
+2. İlk seferde GitHub'da `devkur-list` adlı herkese açık bir depo oluşturman gerekir. Oluştur, DevKur'a dön ve **Depoyu oluşturdum, devam** düğmesine bas.
+3. GitHub, listen dolu olarak açılır. **Commit changes** düğmesine bas.
+
+Formattan sonra: komutu çalıştır, kullanıcı adını yaz, **Listemi getir**, sonra **Kur**.
+
+DevKur hiçbir zaman parola veya token istemez. Listen herkese açıktır ve yalnızca katalogdaki uygulama adlarını içerir, komut içermez; başkasının listesini açmak bilgisayarında kod çalıştıramaz.
+
+## Çalıştırmadan önce kontrol et
+
+```
+curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1
+curl.exe -LO https://github.com/keremuss/devkur/releases/latest/download/devkur.ps1.sha256
+certutil -hashfile devkur.ps1 SHA256
+type devkur.ps1.sha256
+```
+
+İki özet aynı olmalı. Bu, bozuk indirmeyi yakalar; deponun kendisi ele geçirilirse korumaz. `devkur.ps1` dosyasını oku, sonra `powershell -ExecutionPolicy Bypass -File devkur.ps1` ile çalıştır.
+
+## Bilmen gerekenler
+
+- Uygulamalar Microsoft'un paket yöneticisi [winget](https://learn.microsoft.com/windows/package-manager/) üzerinden gelir. DevKur kurulum dosyası barındırmaz.
+- Kurulu bir uygulamanın yeni sürümü varsa güncellenir, yoksa dokunulmaz. DevKur'u iki kez çalıştırmak zararsızdır.
+- Bir uygulama kurulamazsa diğerleri devam eder. **Tekrar dene** yalnızca başarısız olanları kurar.
+- PostgreSQL parola sormadan kurulur. Kullanmadan önce `postgres` kullanıcısının parolasını değiştir.
+- Docker Desktop yeniden başlatma isteyebilir.
+- Günlükler bilgisayarında, `%LOCALAPPDATA%\DevKur\logs` klasöründe kalır. DevKur kullanım verisi toplamaz.
+- Kapsam dışı: Mac ve Linux, uygulama ayarlarını yedekleme, uygulama kaldırma, eski sürüm seçme.
+
+## Katkı
+
+Eksik uygulama mı var? [CONTRIBUTING.md](CONTRIBUTING.md). Güvenlik sorunu mu? [SECURITY.md](SECURITY.md). [MIT Lisansı](LICENSE).
