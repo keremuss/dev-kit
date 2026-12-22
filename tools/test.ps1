@@ -1,4 +1,5 @@
 # Builds once, then runs each test file in its own process, several at a time.
+# -Name takes one or more names: -Name Catalog,Build
 [CmdletBinding()]
 param([string]$Name = '*')
 
@@ -12,7 +13,7 @@ $maxParallel = [Math]::Max(2, [int]([Environment]::ProcessorCount / 2))
 $runs = @()
 $failed = 0
 try {
-    foreach ($file in Get-ChildItem (Join-Path $root 'tests') -Filter "$Name.Tests.ps1") {
+    foreach ($file in $Name.Split(',') | ForEach-Object { Get-ChildItem (Join-Path $root 'tests') -Filter "$_.Tests.ps1" }) {
         while (@($runs | Where-Object { -not $_.Process.HasExited }).Count -ge $maxParallel) { Start-Sleep -Milliseconds 100 }
         $log = Join-Path $work "$($file.BaseName).log"
         $command = "`$ProgressPreference='SilentlyContinue'; Import-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99; " +
