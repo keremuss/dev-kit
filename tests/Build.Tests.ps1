@@ -10,6 +10,14 @@ Describe 'Built file' {
         [void][Management.Automation.Language.Parser]::ParseFile($dist, [ref]$null, [ref]$e)
         $e.Count | Should -Be 0
     }
+    It 'builds when started directly with -File' {
+        $copy = Join-Path $TestDrive 'direct'
+        [void](New-Item -ItemType Directory $copy)
+        Copy-Item "$PSScriptRoot/../build.ps1", "$PSScriptRoot/../catalog.json" $copy
+        Copy-Item "$PSScriptRoot/../src" $copy -Recurse
+        [void](& powershell -NoProfile -ExecutionPolicy Bypass -File "$copy/build.ps1")
+        "$copy/dist/devkur.ps1" | Should -Exist
+    }
     It 'refuses non-ASCII source' {
         $copy = Join-Path $TestDrive 'repo'
         [void](New-Item -ItemType Directory $copy)

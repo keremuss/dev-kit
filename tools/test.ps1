@@ -19,8 +19,9 @@ try {
         $command = "`$ProgressPreference='SilentlyContinue'; Import-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99; " +
             "`$c = New-PesterConfiguration; `$c.Run.Path = '$($file.FullName.Replace("'", "''"))'; `$c.Run.PassThru = `$true; `$c.Output.Verbosity = 'Detailed'; `$c.Output.RenderMode = 'Plaintext'; `$r = Invoke-Pester -Configuration `$c; " +
             "if (`$r.Result -ne 'Passed' -or `$r.TotalCount -eq 0) { exit 1 }"
-        $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-        $process = Start-Process powershell -ArgumentList "-NoProfile -OutputFormat Text -ExecutionPolicy Bypass -EncodedCommand $encoded" -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        $runner = Join-Path $work "$($file.BaseName).ps1"
+        [IO.File]::WriteAllText($runner, $command, [Text.Encoding]::Unicode)
+        $process = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$runner`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
         [void]$process.Handle
         $runs += [pscustomobject]@{ Name = $file.BaseName; Process = $process; Log = $log }
     }

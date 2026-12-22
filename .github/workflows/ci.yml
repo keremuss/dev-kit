@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: powershell
+jobs:
+  lint:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Static analysis
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          $found = Invoke-ScriptAnalyzer . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $found | Format-Table RuleName, ScriptName, Line, Message -Wrap
+          if ($found) { exit 1 }
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Build and test
+        run: |
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
+          ./tools/test.ps1
+  real-install:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install Neovim with the built script
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./build.ps1
+          $env:DEVKUR_NO_START = '1'
+          . ./dist/devkur.ps1
+          $winget = Initialize-DevKurWinget { param($m) Write-Host $m }
+          $log = New-DevKurLog (Join-Path $env:RUNNER_TEMP 'devkur')
+          $app = Get-DevKurCatalog | Where-Object id -EQ 'neovim'
+          $events = New-Object System.Collections.Generic.List[object]
+          Invoke-DevKurInstall -Apps $app -WingetPath $winget -LogPath $log -Control @{ StopRequested = $false } -OnEvent { param($e) $events.Add($e) }
+          Get-Content $log
+          if ($events[$events.Count - 1].Status -ne 'Installed') { exit 1 }

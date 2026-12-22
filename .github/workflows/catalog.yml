@@ -1,0 +1,39 @@
+name: Catalog audit
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Check ids and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./build.ps1
+          $env:DEVKUR_NO_START = '1'
+          . ./dist/devkur.ps1
+          $winget = Initialize-DevKurWinget { param($m) Write-Host $m }
+          $json = ./tools/Test-CatalogIds.ps1 -WingetPath $winget | Out-String
+          Write-Host $json
+          $found = $json | ConvertFrom-Json
+          if (-not $found.Missing -and -not $found.NewMajor) { exit 0 }
+          $lines = @('The weekly audit found catalog entries that need attention.', '')
+          $lines += $found.Missing | ForEach-Object { "- ``$_`` is no longer in winget" }
+          $lines += $found.NewMajor | ForEach-Object { "- ``$($_.Id)`` has a newer major version: ``$($_.Next)``" }
+          [IO.File]::WriteAllLines("$PWD/body.md", [string[]]$lines)
+          $title = 'Catalog needs an update'
+          $open = gh issue list --state open --search "in:title $title" --json number,title | ConvertFrom-Json | Where-Object title -EQ $title | Select-Object -First 1
+          if ($open) { gh issue edit $open.number --body-file body.md } else { gh issue create --title $title --body-file body.md }
+          if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -1,8 +1,10 @@
 # Joins src/ and the catalog into one ASCII-only file: dist/devkur.ps1
 [CmdletBinding()]
-param([string]$OutFile = (Join-Path $PSScriptRoot 'dist/devkur.ps1'))
+param([string]$OutFile)
 
 $ErrorActionPreference = 'Stop'
+# Not a parameter default: Windows PowerShell leaves $PSScriptRoot empty there when started with -File.
+if (-not $OutFile) { $OutFile = Join-Path $PSScriptRoot 'dist/devkur.ps1' }
 $src = Join-Path $PSScriptRoot 'src'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
