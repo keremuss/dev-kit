@@ -19,7 +19,7 @@ try {
             "`$c = New-PesterConfiguration; `$c.Run.Path = '$($file.FullName.Replace("'", "''"))'; `$c.Run.PassThru = `$true; `$c.Output.Verbosity = 'Detailed'; `$c.Output.RenderMode = 'Plaintext'; `$r = Invoke-Pester -Configuration `$c; " +
             "if (`$r.Result -ne 'Passed' -or `$r.TotalCount -eq 0) { exit 1 }"
         $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-        $process = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded" -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        $process = Start-Process powershell -ArgumentList "-NoProfile -OutputFormat Text -ExecutionPolicy Bypass -EncodedCommand $encoded" -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
         [void]$process.Handle
         $runs += [pscustomobject]@{ Name = $file.BaseName; Process = $process; Log = $log }
     }

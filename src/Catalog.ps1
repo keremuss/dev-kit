@@ -21,7 +21,7 @@ function ConvertFrom-DevKurCatalog {
             wingetId = $app.wingetId; note = [string]$app.note; track = $app.track
         }
     }
-    , @($apps)
+    $apps
 }
 
 function Get-DevKurCatalog { ConvertFrom-DevKurCatalog $DevKurCatalogJson }

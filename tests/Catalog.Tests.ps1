@@ -14,9 +14,9 @@ Describe 'Catalog' {
         $tracked.Count | Should -Be 4
         $tracked | ForEach-Object { "$($_.track.prefix)$($_.track.current)$($_.track.suffix)" | Should -BeExactly $_.wingetId }
     }
-    It 'returns a one-app catalog as an array' {
-        $c = ConvertFrom-DevKurCatalog '{"version":1,"apps":[{"id":"a","name":"x","category":"tools","wingetId":"A.B"}]}'
-        , $c | Should -BeOfType [array]
+    It 'fills a missing note with empty text' {
+        $c = @(ConvertFrom-DevKurCatalog '{"version":1,"apps":[{"id":"a","name":"x","category":"tools","wingetId":"A.B"}]}')
+        $c.Count | Should -Be 1
         $c[0].note | Should -Be ''
     }
     It 'rejects <why>' -ForEach @(
