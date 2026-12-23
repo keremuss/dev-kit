@@ -5,5 +5,6 @@ $DevKitListRepo = 'devkit-list'
 $DevKitListFile = 'devkit.json'
 $DevKitMaxListBytes = 65536
 $DevKitMaxListApps = 200
+$DevKitMaxUrlLength = 2000 # Windows shortcut files hold about 2080 characters.
 $DevKitHttpTimeoutSeconds = 15
 $DevKitKeepLogs = 10

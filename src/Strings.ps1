@@ -7,7 +7,10 @@ function Read-DevKitStrings([ValidateSet('tr', 'en')][string]$Language) {
     $table
 }
 
-function Set-DevKitLanguage([string]$Language) { $script:DevKitText = Read-DevKitStrings $Language }
+function Set-DevKitLanguage([string]$Language) {
+    $script:DevKitText = Read-DevKitStrings $Language
+    $script:DevKitLanguage = $Language
+}
 
 function Get-DevKitText {
     [CmdletBinding()]

@@ -15,7 +15,7 @@ function Get-Footprint {
 
 $app = @(Get-DevKitCatalog | Where-Object id -CEQ $Id)
 if ($app.Count -ne 1) { throw "Not in the catalog: $Id" }
-$winget = Initialize-DevKitWinget { param($m) Write-Host $m }
+$winget = Initialize-DevKitWinget { param($m) Write-Information $m -InformationAction Continue }
 $log = New-DevKitLog (Join-Path ([IO.Path]::GetTempPath()) 'devkit-real-install')
 $before = @(Get-Footprint)
 $events = New-Object System.Collections.Generic.List[object]
