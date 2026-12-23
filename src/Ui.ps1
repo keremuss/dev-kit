@@ -327,7 +327,11 @@ function Open-DevKitSavePage([hashtable]$Ui, [string]$State, [string]$UserName) 
     $url = Get-DevKitSaveUrl $UserName $State $json
     $text = "save$State"
     if ($url.Length -gt $DevKitMaxUrlLength) { $url = $url -replace '&value=.*\z'; $text = 'saveNoFileLong' }
-    if ($State -eq 'HasFile' -or $text -eq 'saveNoFileLong') { try { Set-DevKitClipboard $json } catch { throw 'Clipboard' } }
+    if ($State -eq 'HasFile' -or $text -eq 'saveNoFileLong') {
+        try { Set-DevKitClipboard $json } catch { throw 'Clipboard' }
+        # GitHub cannot fill in an existing file, and the browser will cover the status line.
+        Show-DevKitMessage (Get-DevKitText 'pasteList')
+    }
     Open-DevKitUrl $url
     $Ui.State.SaveUser = if ($State -eq 'NoRepo') { $UserName } else { '' }
     Set-DevKitStatus $Ui $text

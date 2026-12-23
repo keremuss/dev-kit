@@ -126,6 +126,7 @@ Describe 'Very long list' {
     It 'is copied instead of being cut in the address' {
         Mock Open-DevKitUrl {}
         Mock Set-DevKitClipboard {}
+        Mock Show-DevKitMessage {}
         Mock ConvertTo-DevKitList { 'x' * 2000 }
         $ui = New-TestUi git
         Open-DevKitSavePage $ui 'NoFile' 'ali'
@@ -402,6 +403,7 @@ Describe 'Winget setup' {
 
 Describe 'My list' {
     BeforeEach {
+        Mock Show-DevKitMessage {}
         Mock Start-DevKitTask { & $Function -Queue $Ui.State.Queue @Parameters }
         Mock Confirm-DevKit { $true }
         Mock Open-DevKitUrl {}
@@ -497,6 +499,17 @@ Describe 'My list' {
         Should -Invoke Set-DevKitClipboard -Times 1 -ParameterFilter { $Text -ceq '{"version":1,"apps":["git"]}' }
         Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -like '*/edit/main/devkit.json' }
         $ui.StatusText.Text | Should -BeExactly (Get-DevKitText 'saveHasFile')
+    }
+    It 'explains before the page opens that it still shows the old list' {
+        $script:order = @()
+        Mock Get-DevKitRemoteState { 'HasFile' }
+        Mock Show-DevKitMessage { $script:order += $Text }
+        Mock Open-DevKitUrl { $script:order += 'page' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        $script:order | Should -Be (Get-DevKitText 'pasteList'), 'page'
     }
     It 'does not open the edit page when the clipboard is blocked' {
         Mock Get-DevKitRemoteState { 'HasFile' }

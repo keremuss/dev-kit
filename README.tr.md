@@ -28,6 +28,8 @@ Seçimini bir kez kaydet, her formattan sonra geri getir.
 2. İlk seferde GitHub'da `devkit-list` adlı herkese açık bir depo oluşturman gerekir. Oluştur, DevKit'e dön ve **Depoyu oluşturdum, devam** düğmesine bas.
 3. GitHub, listen dolu olarak açılır. **Commit changes** düğmesine bas.
 
+Listeni değiştirmek için uygulamaları seçip yine **Listemi kaydet** düğmesine bas. GitHub bu kez eski listeni gösterir; yenisi panoda hazırdır. Kutuya tıkla, Ctrl+A ve Ctrl+V tuşlarına bas, sonra **Commit changes** düğmesine bas.
+
 Formattan sonra: komutu çalıştır, kullanıcı adını yaz, **Listemi getir**, sonra **Kur**.
 
 DevKit hiçbir zaman parola veya token istemez. Listen herkese açıktır ve yalnızca katalogdaki uygulama adlarını içerir, komut içermez; başkasının listesini açmak bilgisayarında kod çalıştıramaz.
