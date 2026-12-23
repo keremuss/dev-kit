@@ -51,6 +51,7 @@
               <TextBox x:Name="UserNameBox" Width="200" MaxLength="100"/>
               <Button x:Name="LoadButton"/>
             </StackPanel>
+            <TextBlock x:Name="UserNameHint" FontSize="12" Foreground="#4C5751" Margin="0,4,0,0" MaxWidth="340" HorizontalAlignment="Left" TextWrapping="Wrap"/>
           </StackPanel>
           <StackPanel>
             <TextBlock x:Name="SearchLabel" FontSize="12" Foreground="#4C5751" Margin="0,0,0,4"/>

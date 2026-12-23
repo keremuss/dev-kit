@@ -1,6 +1,7 @@
 {
   "tagline": "Araçlarını seç, hepsini son sürümleriyle tek seferde kur.",
   "userName": "GitHub kullanıcı adı",
+  "userNameHint": "Listen kendi GitHub hesabında saklanır. Herkese açıktır, içinde yalnızca uygulama adları olur.",
   "load": "Listemi getir",
   "search": "Uygulama ara",
   "noMatch": "Aramana uyan uygulama yok.",

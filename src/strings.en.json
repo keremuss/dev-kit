@@ -1,6 +1,7 @@
 {
   "tagline": "Pick your tools. Install them all at once, in their latest versions.",
   "userName": "GitHub user name",
+  "userNameHint": "Your list is kept in your own GitHub account. It is public and holds only app names.",
   "load": "Get my list",
   "search": "Search apps",
   "noMatch": "No app matches your search.",

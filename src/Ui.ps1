@@ -54,7 +54,7 @@ function New-DevKitWindow([object[]]$Catalog) {
             WingetPath = ''; SetupFailed = $false; LogPath = ''; SaveUser = ''
         }
     }
-    foreach ($name in 'TaglineText', 'UserNameLabel', 'UserNameBox', 'LoadButton', 'SearchLabel', 'SearchBox', 'EmptyText', 'CatalogPanel', 'CountText',
+    foreach ($name in 'TaglineText', 'UserNameLabel', 'UserNameBox', 'UserNameHint', 'LoadButton', 'SearchLabel', 'SearchBox', 'EmptyText', 'CatalogPanel', 'CountText',
         'ClearButton', 'SaveButton', 'InstallButton', 'StopButton', 'RetryButton', 'LogButton', 'StatusText', 'LicenseText') {
         $ui[$name] = $window.FindName($name)
     }
@@ -62,6 +62,7 @@ function New-DevKitWindow([object[]]$Catalog) {
 
     $ui.TaglineText.Text = Get-DevKitText 'tagline'
     $ui.UserNameLabel.Text = Get-DevKitText 'userName'
+    $ui.UserNameHint.Text = Get-DevKitText 'userNameHint'
     $ui.SearchLabel.Text = Get-DevKitText 'search'
     $ui.EmptyText.Text = Get-DevKitText 'noMatch'
     $ui.LicenseText.Text = Get-DevKitText 'license'
@@ -71,6 +72,7 @@ function New-DevKitWindow([object[]]$Catalog) {
     $ui.RetryButton.Content = Get-DevKitText 'retry'
     $ui.LogButton.Content = Get-DevKitText 'log'
     [Windows.Automation.AutomationProperties]::SetName($ui.UserNameBox, $ui.UserNameLabel.Text)
+    [Windows.Automation.AutomationProperties]::SetHelpText($ui.UserNameBox, $ui.UserNameHint.Text)
     [Windows.Automation.AutomationProperties]::SetName($ui.SearchBox, $ui.SearchLabel.Text)
 
     foreach ($category in $DevKitCategories) {

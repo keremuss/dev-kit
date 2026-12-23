@@ -22,6 +22,11 @@ BeforeAll {
 }
 
 Describe 'Window' {
+    It 'says where the list is kept, on screen and to screen readers' {
+        $ui = New-TestUi
+        $ui.UserNameHint.Text | Should -Be (Get-DevKitText 'userNameHint')
+        [Windows.Automation.AutomationProperties]::GetHelpText($ui.UserNameBox) | Should -Be $ui.UserNameHint.Text
+    }
     It 'creates every named control with an automation name' {
         $ui = New-TestUi
         foreach ($name in 'UserNameBox', 'LoadButton', 'SearchBox', 'CatalogPanel', 'CountText', 'ClearButton', 'SaveButton', 'InstallButton', 'StopButton', 'RetryButton', 'LogButton', 'StatusText', 'LicenseText') {
