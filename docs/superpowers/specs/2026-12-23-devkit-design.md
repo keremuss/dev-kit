@@ -1,7 +1,7 @@
-# DevKur: tasarım
+# DevKit: tasarım
 
 Tarih: 2026-12-23. Durum: sahibin onayını bekliyor.
-"DevKur" geçici addır. **[S]** sahibin kararı, **[Ö]** onaya sunulan öneridir.
+Ad ve depo (`keremuss/dev-kit`) sahibin kararıdır. **[S]** sahibin kararı, **[Ö]** onaya sunulan öneridir.
 
 ## 1. Amaç
 
@@ -41,13 +41,13 @@ A seçildi, çünkü sahibin tarifi "komut CMD'ye yazılır, ekran gelir, tek t�
 
 ### Komut
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/<sahip>/<repo>/releases/latest/download/devkur.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/<sahip>/<repo>/releases/latest/download/devkit.ps1 | iex"
 ```
 Windows bir kez yönetici izni sorar, sonra pencere açılır. İzin verilmezse açık bir mesajla kapanır.
 
 ### Pencere
 ```
-┌ DevKur ───────────────────────────────────────────┐
+┌ DevKit ───────────────────────────────────────────┐
 │ GitHub: [ali       ] [Listemi getir]   Ara: [    ] │
 │ Editörler       Diller          Araçlar            │
 │ [x] VS Code     [x] Node.js     [x] Git            │
@@ -66,7 +66,7 @@ Windows bir kez yönetici izni sorar, sonra pencere açılır. İzin verilmezse 
 - Kurulum sürerken pencere kapatılırsa onay sorulur. Kur düğmesi o sırada kapalıdır.
 
 ### Kendi listem
-- Liste, kullanıcının GitHub'ındaki herkese açık `devkur-list` deposunda `devkur.json` dosyasıdır.
+- Liste, kullanıcının GitHub'ındaki herkese açık `devkit-list` deposunda `devkit.json` dosyasıdır.
 - **İlk kayıt:** "Listemi kaydet" içeriği panoya kopyalar. Depo yoksa GitHub'ın yeni depo sayfasını
   adı dolu olarak açar; kullanıcı depoyu oluşturup araca döner ve "Devam" ile dolu dosya ekleme
   sayfasını açar, orada onaylar.
@@ -89,7 +89,7 @@ Windows bir kez yönetici izni sorar, sonra pencere açılır. İzin verilmezse 
 | Liste | Okuma, doğrulama, GitHub adreslerini üretme |
 | Kurucu | winget çağırma, çıkış kodunu duruma çevirme, günlük yazma |
 | Pencere | Gösterim ve düğmeler; iş kuralı içermez |
-| Derleme | Parçaları ve kataloğu tek `devkur.ps1` dosyasında birleştirme |
+| Derleme | Parçaları ve kataloğu tek `devkit.ps1` dosyasında birleştirme |
 
 Katalog, liste ve kurucu, pencere açılmadan test edilebilir olmalı.
 
@@ -158,7 +158,7 @@ bu dördü için o günkü en yeni kararlı ana sürüm (Java'da LTS) seçilir.
 | İkinci kopya açıldı | Uyarı verir ve kapanır |
 | Yönetici izni başka bir hesapla verildi | Uygulamalar o hesaba kurulabileceği için uyarılır, devam için onay istenir |
 
-Günlük `%LOCALAPPDATA%\DevKur\logs` altında, her çalıştırma ayrı dosyada; son 10 dosya tutulur.
+Günlük `%LOCALAPPDATA%\DevKit\logs` altında, her çalıştırma ayrı dosyada; son 10 dosya tutulur.
 
 ## 9. Test
 
@@ -180,7 +180,7 @@ Depoda `docs/ENGINEERING_REQUIREMENTS.md` olarak ayrıntılandırılır.
 
 ## 11. Benim kararlarım (onaya açık)
 
-- Ad: DevKur. Lisans: MIT.
+- Lisans: MIT.
 - Arayüz Türkçe ve İngilizce; Windows diline göre açılır. README iki dilde.
 - Yönetici izni uygulama başına değil, başta bir kez istenir.
 - Katalog dışı uygulamalar ilk sürümde kurulmaz.

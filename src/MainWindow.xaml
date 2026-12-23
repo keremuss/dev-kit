@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DevKur" Width="1120" Height="720" MinWidth="820" MinHeight="520"
+        Title="DevKit" Width="1120" Height="720" MinWidth="820" MinHeight="520"
         WindowStartupLocation="CenterScreen" Background="#F6F7F5" Foreground="#1D2521"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
   <Window.Resources>
@@ -42,7 +42,7 @@
   <DockPanel Background="#F6F7F5">
     <Border DockPanel.Dock="Top" Padding="24,18,24,14">
       <StackPanel>
-        <TextBlock Text="DevKur" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock Text="DevKit" FontSize="24" FontWeight="SemiBold"/>
         <TextBlock x:Name="TaglineText" Foreground="#4C5751" Margin="0,2,0,14" TextWrapping="Wrap"/>
         <WrapPanel>
           <StackPanel Margin="0,0,24,0">

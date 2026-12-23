@@ -1,7 +1,7 @@
 BeforeAll {
-    $env:DEVKUR_NO_START = '1'
-    . "$PSScriptRoot/../dist/devkur.ps1"
-    $catalog = Get-DevKurCatalog
+    $env:DEVKIT_NO_START = '1'
+    . "$PSScriptRoot/../dist/devkit.ps1"
+    $catalog = Get-DevKitCatalog
     $fake = (Resolve-Path "$PSScriptRoot/fixtures/fake-winget.cmd").Path
 
     function Invoke-Fake([string[]]$Ids, [int[]]$Codes, [string]$Folder, [string]$Winget = $fake, [int]$Seconds, [int]$Slow = 1800, [scriptblock]$Also, [int[]]$Delays = @(0, 0)) {
@@ -13,10 +13,10 @@ BeforeAll {
         [IO.File]::WriteAllLines($env:FAKE_CODES, [string[]]$Codes)
         $events = New-Object System.Collections.Generic.List[object]
         $control = [hashtable]::Synchronized(@{ StopRequested = $false })
-        $log = New-DevKurLog (Join-Path $Folder 'logs')
+        $log = New-DevKitLog (Join-Path $Folder 'logs')
         $apps = foreach ($id in $Ids) { $catalog | Where-Object id -EQ $id }
         $onEvent = { param($e) $events.Add($e); if ($Also) { & $Also $e $control } }.GetNewClosure()
-        Invoke-DevKurInstall -Apps $apps -WingetPath $Winget -LogPath $log -Control $control -OnEvent $onEvent -RetryDelays $Delays -SlowAfterSeconds $Slow
+        Invoke-DevKitInstall -Apps $apps -WingetPath $Winget -LogPath $log -Control $control -OnEvent $onEvent -RetryDelays $Delays -SlowAfterSeconds $Slow
         $final = @{}
         foreach ($e in $events) { $final[$e.AppId] = $e }
         [pscustomobject]@{
@@ -44,7 +44,7 @@ Describe 'Exit codes' {
         @{status = 'Failed'; reason = 'Unknown'; retry = $false; codes = 1, 0x8A150001, -1 }
     ) {
         foreach ($code in $codes) {
-            $r = Resolve-DevKurExitCode $code
+            $r = Resolve-DevKitExitCode $code
             "$($r.Status)/$($r.Reason)/$($r.Retry)" | Should -BeExactly "$status/$reason/$retry"
         }
     }

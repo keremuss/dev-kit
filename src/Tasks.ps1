@@ -1,42 +1,42 @@
 # Background work. Each *Task function runs in its own runspace and talks to the window only through $Queue.
 
-function Test-DevKurOnline {
+function Test-DevKitOnline {
     # The host winget downloads its package list from. Any HTTP answer means the network works.
-    try { [void](Invoke-DevKurHttp 'https://cdn.winget.microsoft.com/' -TimeoutSeconds 5); $true } catch { $false }
+    try { [void](Invoke-DevKitHttp 'https://cdn.winget.microsoft.com/' -TimeoutSeconds 5); $true } catch { $false }
 }
 
-function Invoke-DevKurPrepareTask($Queue) {
+function Invoke-DevKitPrepareTask($Queue) {
     try {
-        $path = Initialize-DevKurWinget { param($Message) $Queue.Enqueue(@{ Type = 'Setup'; Message = $Message }) }
+        $path = Initialize-DevKitWinget { param($Message) $Queue.Enqueue(@{ Type = 'Setup'; Message = $Message }) }
         $Queue.Enqueue(@{ Type = 'Ready'; Path = $path })
     }
     catch { $Queue.Enqueue(@{ Type = 'SetupFailed' }) }
 }
 
-function Invoke-DevKurLoadTask($Queue, [string]$UserName, [object[]]$Catalog) {
-    try { $Queue.Enqueue(@{ Type = 'Loaded'; List = Get-DevKurRemoteList $UserName $Catalog }) }
+function Invoke-DevKitLoadTask($Queue, [string]$UserName, [object[]]$Catalog) {
+    try { $Queue.Enqueue(@{ Type = 'Loaded'; List = Get-DevKitRemoteList $UserName $Catalog }) }
     catch { $Queue.Enqueue(@{ Type = 'ListFailed'; Error = $_.Exception.Message }) }
 }
 
-function Invoke-DevKurSaveTask($Queue, [string]$UserName) {
-    try { $Queue.Enqueue(@{ Type = 'SaveState'; State = Get-DevKurRemoteState $UserName; UserName = $UserName }) }
+function Invoke-DevKitSaveTask($Queue, [string]$UserName) {
+    try { $Queue.Enqueue(@{ Type = 'SaveState'; State = Get-DevKitRemoteState $UserName; UserName = $UserName }) }
     catch { $Queue.Enqueue(@{ Type = 'ListFailed'; Error = $_.Exception.Message }) }
 }
 
-function Invoke-DevKurInstallTask($Queue, [object[]]$Apps, [string]$WingetPath, [string]$LogPath, [hashtable]$Control) {
-    if (-not (Test-DevKurOnline)) { $Queue.Enqueue(@{ Type = 'Offline' }); return }
-    Invoke-DevKurInstall -Apps $Apps -WingetPath $WingetPath -LogPath $LogPath -Control $Control -OnEvent {
+function Invoke-DevKitInstallTask($Queue, [object[]]$Apps, [string]$WingetPath, [string]$LogPath, [hashtable]$Control) {
+    if (-not (Test-DevKitOnline)) { $Queue.Enqueue(@{ Type = 'Offline' }); return }
+    Invoke-DevKitInstall -Apps $Apps -WingetPath $WingetPath -LogPath $LogPath -Control $Control -OnEvent {
         param($AppEvent) $Queue.Enqueue(@{ Type = 'App'; Event = $AppEvent })
     }
     $Queue.Enqueue(@{ Type = 'Finished' })
 }
 
-function Start-DevKurTask($Ui, [string]$Function, [hashtable]$Parameters = @{}) {
+function Start-DevKitTask($Ui, [string]$Function, [hashtable]$Parameters = @{}) {
     $session = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-    foreach ($item in Get-ChildItem Function:\*DevKur*) {
+    foreach ($item in Get-ChildItem Function:\*DevKit*) {
         $session.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $item.Name, $item.Definition))
     }
-    foreach ($item in Get-Variable DevKur*) {
+    foreach ($item in Get-Variable DevKit*) {
         $session.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $item.Name, $item.Value, ''))
     }
     $space = [runspacefactory]::CreateRunspace($session)
@@ -51,7 +51,7 @@ function Start-DevKurTask($Ui, [string]$Function, [hashtable]$Parameters = @{}) 
     $Ui.State.Tasks.Add([pscustomobject]@{ Shell = $shell; Handle = $shell.BeginInvoke() })
 }
 
-function Clear-DevKurTasks($Ui) {
+function Clear-DevKitTasks($Ui) {
     foreach ($task in @($Ui.State.Tasks | Where-Object { $_.Handle.IsCompleted })) {
         $task.Shell.Runspace.Dispose()
         $task.Shell.Dispose()

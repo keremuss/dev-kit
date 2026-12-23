@@ -1,5 +1,5 @@
 BeforeAll {
-    $dist = (Resolve-Path "$PSScriptRoot/../dist/devkur.ps1").Path
+    $dist = (Resolve-Path "$PSScriptRoot/../dist/devkit.ps1").Path
     $bytes = [IO.File]::ReadAllBytes($dist)
 }
 
@@ -16,7 +16,7 @@ Describe 'Built file' {
         Copy-Item "$PSScriptRoot/../build.ps1", "$PSScriptRoot/../catalog.json" $copy
         Copy-Item "$PSScriptRoot/../src" $copy -Recurse
         [void](& powershell -NoProfile -ExecutionPolicy Bypass -File "$copy/build.ps1")
-        "$copy/dist/devkur.ps1" | Should -Exist
+        "$copy/dist/devkit.ps1" | Should -Exist
     }
     It 'refuses non-ASCII source' {
         $copy = Join-Path $TestDrive 'repo'

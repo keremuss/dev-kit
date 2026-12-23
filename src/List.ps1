@@ -1,4 +1,4 @@
-function Resolve-DevKurUserName {
+function Resolve-DevKitUserName {
     [CmdletBinding()]
     param([string]$Text)
 
@@ -8,19 +8,19 @@ function Resolve-DevKurUserName {
     $name
 }
 
-function Format-DevKurUntrusted([string]$Text) {
+function Format-DevKitUntrusted([string]$Text) {
     $clean = [regex]::Replace($Text, '\p{C}', '')
     $clean.Substring(0, [Math]::Min(40, $clean.Length))
 }
 
-function ConvertFrom-DevKurList {
+function ConvertFrom-DevKitList {
     [CmdletBinding()]
     param([string]$Json, [object[]]$Catalog)
 
-    if ([Text.Encoding]::UTF8.GetByteCount($Json) -gt $DevKurMaxListBytes) { throw 'InvalidList' }
+    if ([Text.Encoding]::UTF8.GetByteCount($Json) -gt $DevKitMaxListBytes) { throw 'InvalidList' }
     try { $data = $Json.TrimStart([char]0xFEFF) | ConvertFrom-Json } catch { throw 'InvalidList' }
     if ($data -isnot [pscustomobject] -or $data.version -isnot [int] -or $data.version -ne 1) { throw 'InvalidList' }
-    if ($data.apps -isnot [array] -or $data.apps.Count -gt $DevKurMaxListApps) { throw 'InvalidList' }
+    if ($data.apps -isnot [array] -or $data.apps.Count -gt $DevKitMaxListApps) { throw 'InvalidList' }
 
     $selected = New-Object System.Collections.Generic.List[string]
     $skipped = New-Object System.Collections.Generic.List[string]
@@ -31,29 +31,29 @@ function ConvertFrom-DevKurList {
             if (-not $selected.Contains($app.id)) { $selected.Add($app.id) }
         }
         else {
-            $shown = Format-DevKurUntrusted $entry
+            $shown = Format-DevKitUntrusted $entry
             if (-not $skipped.Contains($shown)) { $skipped.Add($shown) }
         }
     }
     [pscustomobject]@{ Selected = $selected.ToArray(); Skipped = $skipped.ToArray() }
 }
 
-function ConvertTo-DevKurList {
+function ConvertTo-DevKitList {
     [CmdletBinding()]
     param([string[]]$Ids)
     [ordered]@{ version = 1; apps = @($Ids) } | ConvertTo-Json -Compress
 }
 
 # Returns every HTTP status as data; throws 'Network' only when there is no answer.
-function Invoke-DevKurHttp {
+function Invoke-DevKitHttp {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Url, [int]$TimeoutSeconds = $DevKurHttpTimeoutSeconds)
+    param([Parameter(Mandatory)][string]$Url, [int]$TimeoutSeconds = $DevKitHttpTimeoutSeconds)
 
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $response = $null
     try {
         $request = [Net.WebRequest]::CreateHttp($Url)
-        $request.UserAgent = 'DevKur'
+        $request.UserAgent = 'DevKit'
         $request.Timeout = $TimeoutSeconds * 1000
         $request.ReadWriteTimeout = $TimeoutSeconds * 1000
         try { $response = $request.GetResponse() }
@@ -68,7 +68,7 @@ function Invoke-DevKurHttp {
         $truncated = $false
         while (($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
             $body.Write($buffer, 0, $read)
-            if ($body.Length -gt $DevKurMaxListBytes) { $truncated = $true; $request.Abort(); break }
+            if ($body.Length -gt $DevKitMaxListBytes) { $truncated = $true; $request.Abort(); break }
             if ($clock.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw 'too slow' }
         }
         [pscustomobject]@{
@@ -81,48 +81,48 @@ function Invoke-DevKurHttp {
     finally { if ($response) { $response.Dispose() } }
 }
 
-function Get-DevKurListUrl([string]$UserName) {
-    "https://raw.githubusercontent.com/$UserName/$DevKurListRepo/HEAD/$DevKurListFile"
+function Get-DevKitListUrl([string]$UserName) {
+    "https://raw.githubusercontent.com/$UserName/$DevKitListRepo/HEAD/$DevKitListFile"
 }
 
-function Get-DevKurRemoteList {
+function Get-DevKitRemoteList {
     [CmdletBinding()]
     param([string]$UserName, [object[]]$Catalog)
 
-    $name = Resolve-DevKurUserName $UserName
-    $answer = Invoke-DevKurHttp (Get-DevKurListUrl $name)
+    $name = Resolve-DevKitUserName $UserName
+    $answer = Invoke-DevKitHttp (Get-DevKitListUrl $name)
     if ($answer.Status -eq 404) { throw 'ListNotFound' }
     if ($answer.Status -ne 200) { throw 'Network' }
     if ($answer.Truncated) { throw 'InvalidList' }
-    ConvertFrom-DevKurList $answer.Body $Catalog
+    ConvertFrom-DevKitList $answer.Body $Catalog
 }
 
-function Test-DevKurUrlExists([string]$Url) {
-    switch ((Invoke-DevKurHttp $Url).Status) {
+function Test-DevKitUrlExists([string]$Url) {
+    switch ((Invoke-DevKitHttp $Url).Status) {
         200 { $true }
         404 { $false }
         default { throw 'Network' }
     }
 }
 
-function Get-DevKurRemoteState {
+function Get-DevKitRemoteState {
     [CmdletBinding()]
     param([string]$UserName)
 
-    $name = Resolve-DevKurUserName $UserName
-    if (-not (Test-DevKurUrlExists "https://github.com/$name/$DevKurListRepo")) { return 'NoRepo' }
-    if (Test-DevKurUrlExists (Get-DevKurListUrl $name)) { 'HasFile' } else { 'NoFile' }
+    $name = Resolve-DevKitUserName $UserName
+    if (-not (Test-DevKitUrlExists "https://github.com/$name/$DevKitListRepo")) { return 'NoRepo' }
+    if (Test-DevKitUrlExists (Get-DevKitListUrl $name)) { 'HasFile' } else { 'NoFile' }
 }
 
-function Get-DevKurSaveUrl {
+function Get-DevKitSaveUrl {
     [CmdletBinding()]
     param([string]$UserName, [ValidateSet('NoRepo', 'NoFile', 'HasFile')][string]$State, [string]$Json)
 
-    $name = Resolve-DevKurUserName $UserName
-    $repo = "https://github.com/$name/$DevKurListRepo"
+    $name = Resolve-DevKitUserName $UserName
+    $repo = "https://github.com/$name/$DevKitListRepo"
     switch ($State) {
-        'NoRepo' { "https://github.com/new?name=$DevKurListRepo&visibility=public" }
-        'NoFile' { "$repo/new/main?filename=$DevKurListFile&value=$([Uri]::EscapeDataString($Json))" }
-        'HasFile' { "$repo/edit/main/$DevKurListFile" }
+        'NoRepo' { "https://github.com/new?name=$DevKitListRepo&visibility=public" }
+        'NoFile' { "$repo/new/main?filename=$DevKitListFile&value=$([Uri]::EscapeDataString($Json))" }
+        'HasFile' { "$repo/edit/main/$DevKitListFile" }
     }
 }

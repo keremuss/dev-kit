@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 & (Join-Path $root 'build.ps1')
 
-$work = Join-Path ([IO.Path]::GetTempPath()) "devkur-tests-$PID"
+$work = Join-Path ([IO.Path]::GetTempPath()) "devkit-tests-$PID"
 [void](New-Item -ItemType Directory -Force $work)
 $maxParallel = [Math]::Max(2, [int]([Environment]::ProcessorCount / 2))
 $runs = @()

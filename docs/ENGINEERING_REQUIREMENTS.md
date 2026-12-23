@@ -1,16 +1,16 @@
 # Mühendislik gereksinimleri
 
-Sahibin mühendislik anayasasının (bölüm 18) DevKur için sınıflandırması. DevKur bir masaüstü aracıdır:
+Sahibin mühendislik anayasasının (bölüm 18) DevKit için sınıflandırması. DevKit bir masaüstü aracıdır:
 sunucusu, veritabanı, kullanıcı hesabı ve merkezi verisi yoktur. Bir koşul değişirse bu belge de değişir.
 
 ## Öncelikli 10 gereksinim
 
-| Konu | Sınıf | DevKur'daki karşılığı |
+| Konu | Sınıf | DevKit'teki karşılığı |
 |---|---|---|
 | Idempotency | MUST | Aynı liste tekrar kurulabilir: kurulu uygulama "Zaten güncel" olur (`src/Installer.ps1`). İkinci "Kur" tıklaması ve ikinci kopya engellenir (`Ui.ps1`, `Bootstrap.ps1`). |
 | Yetkilendirme ve RBAC | NOT REQUIRED | Hesap ve rol yok. En az yetki ilkesi geçerli: tek UAC izni, tarayıcı normal kullanıcıyla açılır, CI varsayılan olarak yalnızca okur. |
 | Transaction | NOT REQUIRED | Veritabanı yok. Bozuk liste bütünüyle reddedilir; yarım seçim uygulanmaz. |
-| Rate limiting | NOT REQUIRED | Sunulan API yok. DevKur GitHub'a yalnızca tıklamada bir-iki istek gönderir. |
+| Rate limiting | NOT REQUIRED | Sunulan API yok. DevKit GitHub'a yalnızca tıklamada bir-iki istek gönderir. |
 | Retry, backoff, circuit breaker | MUST / NOT REQUIRED | Yalnızca geçici kodlarda en çok 2 yeniden deneme (5 ve 15 sn, rastgele payla). Devre kesici gereksiz: iş kısa ve sınırlı. |
 | Loglama | MUST | Yerel JSON günlük, son 10 dosya, kullanıcı klasörü gizli. Merkezi toplama bilinçli olarak yok: kullanıcı verisi toplanmaz. |
 | Dağıtık izleme | NOT REQUIRED | Tek süreç. Her satırdaki `run` ve `attempt` yeterli. |
@@ -42,7 +42,7 @@ sunucusu, veritabanı, kullanıcı hesabı ve merkezi verisi yoktur. Bir koşul 
 | Dış servis yanıt vermezse | GitHub 15 sn, ağ kontrolü 5 sn sonra hata verir; seçim korunur |
 | Ortasında kapanırsa | Süren kurulum biter, kalan başlamaz; yeniden açıp aynı liste kurulur |
 | Kötü niyetli veri | Liste yalnızca katalogdaki adları seçebilir |
-| Trafik 10 katına çıkarsa | Dosyayı GitHub dağıtır; DevKur tarafında kaynak yok |
+| Trafik 10 katına çıkarsa | Dosyayı GitHub dağıtır; DevKit tarafında kaynak yok |
 | Hata nasıl fark edilir | Satırda neden, özette sayı, günlükte kod ve çıktı |
 | Yayın ve geri alma | Etiketle yayın, sürüm silerek geri dönüş |
 

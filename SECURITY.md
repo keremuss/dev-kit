@@ -4,17 +4,17 @@
 
 Use **Security > Report a vulnerability** on the GitHub page of this repository. Please do not open a public issue. Only the latest release is supported.
 
-## What DevKur trusts
+## What DevKit trusts
 
 - **This repository and GitHub.** The start command runs the latest release as administrator. Whoever controls this repository controls that script. The owner account must use two-factor authentication, and releases are built only by GitHub Actions from a tag on `main`.
-- **winget and its package list.** winget checks the hash of every installer; DevKur never turns that off.
+- **winget and its package list.** winget checks the hash of every installer; DevKit never turns that off.
 
-## What DevKur does not trust
+## What DevKit does not trust
 
 - **Lists.** Size, count, format and version are checked. Only ids that exist in the built-in catalog are used, and the winget id always comes from the catalog.
 - **User names.** Checked against GitHub's rules before an address is built.
 
-DevKur stores no passwords or tokens and sends no usage data.
+DevKit stores no passwords or tokens and sends no usage data.
 
 ## Bad release: how to go back
 

@@ -29,9 +29,9 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) { throw 'The tag is not on main.' }
           ./build.ps1
-          $hash = (Get-FileHash dist/devkur.ps1 -Algorithm SHA256).Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText("$PWD/dist/devkur.ps1.sha256", "$hash  devkur.ps1`n")
+          $hash = (Get-FileHash dist/devkit.ps1 -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$PWD/dist/devkit.ps1.sha256", "$hash  devkit.ps1`n")
           # v1.2.3-rc.1 becomes a pre-release: it can be tried without reaching the public command.
           $options = if ($env:TAG.Contains('-')) { '--prerelease' } else { '--latest' }
-          gh release create $env:TAG dist/devkur.ps1 dist/devkur.ps1.sha256 --verify-tag --generate-notes $options
+          gh release create $env:TAG dist/devkit.ps1 dist/devkit.ps1.sha256 --verify-tag --generate-notes $options
           if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -45,12 +45,12 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           ./build.ps1
-          $env:DEVKUR_NO_START = '1'
-          . ./dist/devkur.ps1
-          $winget = Initialize-DevKurWinget { param($m) Write-Host $m }
-          $log = New-DevKurLog (Join-Path $env:RUNNER_TEMP 'devkur')
-          $app = Get-DevKurCatalog | Where-Object id -EQ 'neovim'
+          $env:DEVKIT_NO_START = '1'
+          . ./dist/devkit.ps1
+          $winget = Initialize-DevKitWinget { param($m) Write-Host $m }
+          $log = New-DevKitLog (Join-Path $env:RUNNER_TEMP 'devkit')
+          $app = Get-DevKitCatalog | Where-Object id -EQ 'neovim'
           $events = New-Object System.Collections.Generic.List[object]
-          Invoke-DevKurInstall -Apps $app -WingetPath $winget -LogPath $log -Control @{ StopRequested = $false } -OnEvent { param($e) $events.Add($e) }
+          Invoke-DevKitInstall -Apps $app -WingetPath $winget -LogPath $log -Control @{ StopRequested = $false } -OnEvent { param($e) $events.Add($e) }
           Get-Content $log
           if ($events[$events.Count - 1].Status -ne 'Installed') { exit 1 }

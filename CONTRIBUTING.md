@@ -30,8 +30,8 @@ Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Forc
 ```
 
 - Run all tests: `powershell -ExecutionPolicy Bypass -File tools/test.ps1`. One area: add `-Name Ui,List`.
-- Open the window: build first, then `powershell -ExecutionPolicy Bypass -File dist/devkur.ps1`.
+- Open the window: build first, then `powershell -ExecutionPolicy Bypass -File dist/devkit.ps1`.
 - Keep `.ps1` and `.xaml` files ASCII. Texts belong in both `src/strings.en.json` and `src/strings.tr.json`.
 - Write the failing test first.
 
-The parts and their duties are described in the [design](docs/superpowers/specs/2026-12-23-devkur-design.md).
+The parts and their duties are described in the [design](docs/superpowers/specs/2026-12-23-devkit-design.md).

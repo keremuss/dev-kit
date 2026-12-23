@@ -14,6 +14,6 @@ Durum: ✅ yapıldı, ⬜ denenmedi. Son güncelleme: 2026-12-23, v0.1.0 öncesi
 | Docker sonrası yeniden başlatma | ⬜ | ⬜ |
 | İkinci çalıştırmada "Zaten güncel" | ⬜ | ⬜ |
 | Kurulum sırasında ağın kesilmesi, sonra "Tekrar dene" | ⬜ | ⬜ |
-| `devkur-list` ilk kayıt, güncelleme ve getirme (gerçek hesap) | ⬜ | ⬜ |
+| `devkit-list` ilk kayıt, güncelleme ve getirme (gerçek hesap) | ⬜ | ⬜ |
 | PostgreSQL varsayılan parolası ve dışarıdan bağlantıya kapalı olması | ⬜ | ⬜ |
 | Yalnızca klavyeyle kullanım ve Ekran Okuyucusu | ⬜ | ⬜ |

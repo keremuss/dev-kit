@@ -22,9 +22,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           ./build.ps1
-          $env:DEVKUR_NO_START = '1'
-          . ./dist/devkur.ps1
-          $winget = Initialize-DevKurWinget { param($m) Write-Host $m }
+          $env:DEVKIT_NO_START = '1'
+          . ./dist/devkit.ps1
+          $winget = Initialize-DevKitWinget { param($m) Write-Host $m }
           $json = ./tools/Test-CatalogIds.ps1 -WingetPath $winget | Out-String
           Write-Host $json
           $found = $json | ConvertFrom-Json
