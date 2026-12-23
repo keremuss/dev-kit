@@ -230,7 +230,7 @@ function Update-DevKitFilter([hashtable]$Ui) {
 # The selection view keeps what was selected when it opened: an unticked app must not vanish under the mouse.
 function Open-DevKitView([hashtable]$Ui, [string]$View) {
     $Ui.State.View = $View
-    $Ui.State.ShownIds = @($Ui.State.Selected)
+    $Ui.State.ShownIds = @($Ui.State.Selected) + @(if ($Ui.State.Phase -eq 'Installing') { $Ui.State.RunIds })
     # Both controls report the change back; by then the state already matches, so nothing loops.
     if ($View -ne 'all') { $Ui.SearchBox.Text = '' }
     $Ui.CategoryList.SelectedItem = $Ui.Views[$View].Item

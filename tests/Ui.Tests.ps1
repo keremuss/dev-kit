@@ -213,6 +213,20 @@ Describe 'Category menu' {
         $ui.EmptyText.Visibility | Should -Be 'Visible'
         $ui.Rows.git.Root.Visibility | Should -Be 'Collapsed'
     }
+    It 'shows an app that is tried again after it was unticked' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git, go
+        Send-Result $ui git Installed
+        Send-Result $ui go Failed Download
+        $ui.State.Queue.Enqueue(@{ Type = 'Finished' })
+        Receive-DevKitEvents $ui
+        Set-Check $ui go $false
+        Invoke-Click $ui.RetryButton
+        Get-Shown $ui | Should -Contain 'go'
+        Select-View $ui 'editors'
+        Select-View $ui 'selected'
+        Get-Shown $ui | Should -Contain 'go'
+    }
     It 'opens the selection when installing starts, and when a list arrives' {
         Mock Start-DevKitTask {}
         $ui = New-TestUi git
