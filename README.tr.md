@@ -4,7 +4,7 @@
 
 Bilgisayara format mı attın? CMD'ye tek satır yapıştır, yazılımcı araçlarını işaretle, hepsini son sürümleriyle tek tıkla kur.
 
-> **Erken sürüm.** DevKit hâlâ geliştiriliyor: uygulama listesi kısa ve yeni kurulmuş bir Windows'ta henüz denenmedi.
+> **Erken sürüm.** DevKit hâlâ geliştiriliyor ve yeni kurulmuş bir Windows'ta henüz denenmedi. Eksik veya bozuk bir şey görürsen [Issues](https://github.com/keremuss/dev-kit/issues) bölümüne yaz.
 
 ![DevKit penceresi](docs/screenshot-tr.png)
 
@@ -39,6 +39,12 @@ curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkit
 curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkit.ps1.sha256
 certutil -hashfile devkit.ps1 SHA256
 type devkit.ps1.sha256
+```
+
+[GitHub CLI](https://cli.github.com) ile dosyanın birinin bilgisayarında değil, GitHub tarafından bu depodan üretildiğini de doğrulayabilirsin:
+
+```
+gh attestation verify devkit.ps1 --repo keremuss/dev-kit
 ```
 
 İki özet aynı olmalı. Bu, bozuk indirmeyi yakalar; deponun kendisi ele geçirilirse korumaz. `devkit.ps1` dosyasını oku, sonra `powershell -ExecutionPolicy Bypass -File devkit.ps1` ile çalıştır.

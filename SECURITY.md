@@ -6,7 +6,7 @@ Use **Security > Report a vulnerability** on the GitHub page of this repository.
 
 ## What DevKit trusts
 
-- **This repository and GitHub.** The start command runs the latest release as administrator. Whoever controls this repository controls that script. The owner account must use two-factor authentication, and releases are built only by GitHub Actions from a tag on `main`.
+- **This repository and GitHub.** The start command runs the latest release as administrator. Whoever controls this repository controls that script. The owner account must use two-factor authentication, and releases are built only by GitHub Actions from a tag on `main`. Since v0.2.0 each release carries a build attestation: `gh attestation verify devkit.ps1 --repo keremuss/dev-kit`. It proves where the file was built, not that the code is harmless.
 - **winget and its package list.** winget checks the hash of every installer; DevKit never turns that off.
 
 ## What DevKit does not trust

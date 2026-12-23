@@ -6,16 +6,16 @@
 2. Add one line to `catalog.json`:
 
    ```json
-   {"id":"my-app","name":"My App","category":"tools","wingetId":"Vendor.MyApp"}
+   {"id":"my-app","name":"My App","category":"terminal","wingetId":"Vendor.MyApp"}
    ```
 
    - `id`: lowercase letters, digits and hyphens. It is stored in people's lists, so it never changes later.
-   - `category`: `editors`, `languages`, `tools`, `databases` or `apps`.
+   - `category`: `editors`, `languages`, `terminal`, `cloud`, `network`, `ai`, `databases` or `daily`.
    - `note` (optional): `reboot` or `defaultPassword`.
    - `track` (only if the winget id contains the major version): `{"prefix":"Vendor.App.","current":3,"suffix":"","step":1}`. The weekly audit uses it to find newer versions.
-3. Update the app count in `tests/Catalog.Tests.ps1`.
+3. Open a pull request. CI really installs every new app on a clean Windows; an app that does not install there is not added.
 
-The app must install silently, must accept being installed by an administrator, and must be useful to developers.
+The app must install silently, must accept being installed by an administrator, and must be useful to developers, at work or on a freshly formatted PC.
 
 ## Change the code
 

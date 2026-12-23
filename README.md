@@ -4,7 +4,7 @@
 
 Just formatted your PC? Paste one line into CMD, tick your developer tools, and install them all in their latest versions with one click.
 
-> **Early version.** DevKit is still being developed: the app list is short and it has not been tried on a freshly installed Windows yet.
+> **Early version.** DevKit is still being developed and has not been tried on a freshly installed Windows yet. Tell us what is missing or broken in [Issues](https://github.com/keremuss/dev-kit/issues).
 
 ![DevKit window](docs/screenshot-en.png)
 
@@ -39,6 +39,12 @@ curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkit
 curl.exe -LO https://github.com/keremuss/dev-kit/releases/latest/download/devkit.ps1.sha256
 certutil -hashfile devkit.ps1 SHA256
 type devkit.ps1.sha256
+```
+
+With [GitHub CLI](https://cli.github.com) you can also prove that the file was built from this repository by GitHub, not on someone's computer:
+
+```
+gh attestation verify devkit.ps1 --repo keremuss/dev-kit
 ```
 
 The two hashes must match. This catches a damaged download; it does not protect you if this repository itself is taken over. Read `devkit.ps1`, then run it with `powershell -ExecutionPolicy Bypass -File devkit.ps1`.

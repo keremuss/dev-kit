@@ -16,14 +16,14 @@ sunucusu, veritabanı, kullanıcı hesabı ve merkezi verisi yoktur. Bir koşul 
 | Dağıtık izleme | NOT REQUIRED | Tek süreç. Her satırdaki `run` ve `attempt` yeterli. |
 | Yedekleme ve kurtarma | SHOULD | Kod ve sürümler GitHub'da, kullanıcı listesi kendi hesabında. Merkezi veri olmadığından RPO/RTO tanımsız. |
 | Yük dengeleme | NOT REQUIRED | Dağıtımı GitHub Releases yapar. |
-| CI/CD ve test | MUST | `ci.yml`, `release.yml`; ön sürüm etiketi staging görevini görür, geri dönüş `SECURITY.md`'de. |
+| CI/CD ve test | MUST | `ci.yml`, `release.yml`; `apps.yml` yeni uygulamaları temiz makinede gerçekten kurar; ön sürüm etiketi staging görevini görür, geri dönüş `SECURITY.md`'de. |
 
 ## Diğer bölümler
 
 | Bölüm | MUST | SHOULD | CONDITIONAL | NOT REQUIRED |
 |---|---|---|---|---|
 | 3 Mimari | Mantığın pencereden ayrı olması | Kararların yazılması (tasarım belgesi) | | DDD, Repository, Unit of Work |
-| 4 Güvenlik | Girdi doğrulama, komut enjeksiyonu önleme, boyut sınırı, HTTPS, sır barındırmama | Statik analiz, action'ları SHA'ya sabitleme | Kod imzalama: kullanıcı artarsa veya uyarılar çıkarsa | Oturum, JWT, CSRF, SQL enjeksiyonu |
+| 4 Güvenlik | Girdi doğrulama, komut enjeksiyonu önleme, boyut sınırı, HTTPS, sır barındırmama | Statik analiz, action'ları SHA'ya sabitleme, sürümün kaynak kanıtı | Kod imzalama: kullanıcı kitlesi oluşunca (gerekçe: v0.2 tasarımı, bölüm 5) | Oturum, JWT, CSRF, SQL enjeksiyonu |
 | 5 Dayanıklılık | Zaman sınırı, hatada devam, düzgün durdurma, tek kopya | | | Saga, Outbox, kuyruk |
 | 6, 7, 13 Ölçek, veritabanı, kuyruk | | | | Tümü |
 | 8 API | Yanıt doğrulama, zaman sınırı | Liste biçiminde sürüm alanı | | Sayfalama, OpenAPI |
