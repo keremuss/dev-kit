@@ -4,7 +4,8 @@ function Resolve-DevKitUserName {
 
     $name = $Text.Trim() -replace '\A@', ''
     # GitHub rule: letters, digits and single inner hyphens, 39 characters at most.
-    if ($name.Length -gt 39 -or $name -notmatch '\A[a-z0-9]+(-[a-z0-9]+)*\z') { throw 'InvalidUserName' }
+    # Case-sensitive on purpose: ignoring case follows the culture, and Turkish does not pair I with i.
+    if ($name.Length -gt 39 -or $name -cnotmatch '\A[A-Za-z0-9]+(-[A-Za-z0-9]+)*\z') { throw 'InvalidUserName' }
     $name
 }
 

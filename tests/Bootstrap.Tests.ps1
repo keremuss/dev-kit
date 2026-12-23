@@ -75,6 +75,14 @@ Describe 'winget setup' {
         $script:steps | Should -Be 'register', 'repair'
         ($script:notes -join '|') | Should -Match 'no package.*no network'
     }
+    It 'winget <v> usable: <ok>' -ForEach @(@{v = 'v1.2.10271'; ok = $false }, @{v = 'v1.3.2691'; ok = $false }, @{v = 'v1.4.10173'; ok = $true }, @{v = 'v1.30.320'; ok = $true }, @{v = 'v1.29.1-preview'; ok = $true }) {
+        $path = Join-Path $TestDrive "winget-$v.cmd"
+        Set-Content $path "@echo $v" -Encoding ASCII
+        Mock Get-Command { [pscustomobject]@{ Source = $path } } -ParameterFilter { $Name -eq 'winget.exe' }
+        $local = $env:LOCALAPPDATA
+        try { $env:LOCALAPPDATA = "$TestDrive"; $found = Find-DevKitWinget } finally { $env:LOCALAPPDATA = $local }
+        [bool]$found | Should -Be $ok
+    }
     It 'finds the real winget on this machine' {
         if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Set-ItResult -Skipped -Because 'winget is not installed here' }
         Find-DevKitWinget | Should -Match 'winget'

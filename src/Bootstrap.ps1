@@ -38,13 +38,14 @@ function Enter-DevKitSingleInstance([string]$Name = 'Global\DevKit') {
     $null
 }
 
+# Versions before 1.4 do not know --disable-interactivity, so every install would fail.
 function Find-DevKitWinget {
     $candidates = @(Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object Source)
     $candidates += Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
     foreach ($path in $candidates) {
         try {
             $version = & $path --version 2>$null
-            if ($LASTEXITCODE -eq 0 -and "$version" -match '^v\d') { return $path }
+            if ($LASTEXITCODE -eq 0 -and "$version" -match '^v(\d+\.\d+)' -and [version]$Matches[1] -ge [version]'1.4') { return $path }
         }
         catch { Write-Verbose "winget is not usable at ${path}: $_" }
     }

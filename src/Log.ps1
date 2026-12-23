@@ -14,7 +14,7 @@ function New-DevKitLog {
 
 function Hide-DevKitProfile([string]$Text) {
     if (-not $env:USERPROFILE) { return $Text }
-    [regex]::Replace($Text, [regex]::Escape($env:USERPROFILE), '%USERPROFILE%', 'IgnoreCase')
+    [regex]::Replace($Text, [regex]::Escape($env:USERPROFILE), '%USERPROFILE%', 'IgnoreCase, CultureInvariant')
 }
 
 # One JSON object per line. A full disk must not stop an installation, so write errors become warnings.

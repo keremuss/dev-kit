@@ -129,6 +129,15 @@ Describe 'Installing' {
         Invoke-Click $ui.RetryButton
         Should -Invoke Invoke-DevKitInstall -Times 1 -Exactly -ParameterFilter { @($Apps).Count -eq 1 -and $Apps[0].id -eq 'go' }
     }
+    It 'keeps the password warning after PostgreSQL is installed' {
+        $ui = New-TestUi postgresql
+        Send-Result $ui postgresql Installed
+        Receive-DevKitEvents $ui
+        $ui.Rows.postgresql.Status.Text | Should -Match 'Installed.*password'
+        Send-Result $ui postgresql Failed Download
+        Receive-DevKitEvents $ui
+        $ui.Rows.postgresql.Status.Text | Should -Not -Match 'password'
+    }
     It 'does not offer Retry when all went well' {
         $ui = New-TestUi git
         $ui.State.Phase = 'Installing'
@@ -199,6 +208,14 @@ Describe 'My list' {
         $ui.Rows.git.Check.IsChecked | Should -BeFalse
         $ui.StatusText.Text | Should -Match 'oldtool'
         Should -Invoke Invoke-DevKitInstall -Times 0
+    }
+    It 'shortens a long list of skipped apps' {
+        Mock Get-DevKitRemoteList { [pscustomobject]@{ Selected = @('go'); Skipped = @(1..200 | ForEach-Object { "unknown$_" }) } }
+        $ui = New-TestUi
+        Invoke-Click $ui.LoadButton
+        Receive-DevKitEvents $ui
+        $ui.StatusText.Text | Should -Match 'unknown5 \(\+195\)'
+        $ui.StatusText.Text | Should -Not -Match 'unknown6'
     }
     It 'keeps selections when loading fails with <_>' -ForEach 'ListNotFound', 'Network', 'InvalidList', 'InvalidUserName' {
         $code = $_

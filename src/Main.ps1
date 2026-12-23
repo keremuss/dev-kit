@@ -1,7 +1,10 @@
 function Start-DevKit {
     Add-Type -AssemblyName PresentationFramework
     if (-not (Test-DevKitSupported ([Environment]::OSVersion.Version))) { Show-DevKitMessage (Get-DevKitText 'unsupported'); return }
+    $origin = Get-Variable DevKitOriginSid -ValueOnly -ErrorAction SilentlyContinue
     if (-not (Test-DevKitElevated)) {
+        # Already restarted once and still no permission (UAC turned off): asking again would loop forever.
+        if ($origin) { Show-DevKitMessage (Get-DevKitText 'uacDenied'); return }
         try { Start-DevKitElevated $PSCommandPath }
         catch { Write-Verbose "Elevation failed: $_"; Show-DevKitMessage (Get-DevKitText 'uacDenied') }
         return
@@ -11,7 +14,6 @@ function Start-DevKit {
     if (-not $mutex) { Show-DevKitMessage (Get-DevKitText 'alreadyRunning'); return }
     $log = $null
     try {
-        $origin = Get-Variable DevKitOriginSid -ValueOnly -ErrorAction SilentlyContinue
         if ((Test-DevKitAccountChanged $origin) -and -not (Confirm-DevKit (Get-DevKitText 'accountChanged'))) { return }
         $log = New-DevKitLog (Join-Path $env:LOCALAPPDATA 'DevKit\logs')
         Write-DevKitLog $log INFO 'started' @{ windows = [string][Environment]::OSVersion.Version; powershell = [string]$PSVersionTable.PSVersion }

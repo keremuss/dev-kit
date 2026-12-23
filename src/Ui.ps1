@@ -93,6 +93,23 @@ function New-DevKitWindow([object[]]$Catalog) {
     $ui
 }
 
+function Get-DevKitRowText($App, $Result) {
+    $note = if ($App.note) { Get-DevKitText "note.$($App.note)" } else { '' }
+    if (-not $Result) { return $note }
+    if ($Result.Reason) { return Get-DevKitText "reason.$($Result.Reason)" }
+    $text = Get-DevKitText "status.$($Result.Status)"
+    # A fresh install still needs its note; a pending restart already says so itself.
+    $repeats = $App.note -eq 'reboot' -and $Result.Status -eq 'NeedsReboot'
+    if ($note -and -not $repeats -and $Result.Status -in 'Installed', 'NeedsReboot') { "$text. $note" } else { $text }
+}
+
+# Other people's lists can hold hundreds of unknown names; the full text would push the buttons away.
+function Format-DevKitSkipped([string[]]$Names) {
+    $text = ($Names | Select-Object -First 5) -join ', '
+    if ($Names.Count -gt 5) { $text += " (+$($Names.Count - 5))" }
+    $text
+}
+
 function Update-DevKitUi([hashtable]$Ui) {
     $state = $Ui.State
     $idle = $state.Phase -in 'Idle', 'Done'
@@ -120,9 +137,7 @@ function Update-DevKitUi([hashtable]$Ui) {
         $row.Check.IsChecked = $state.Selected.Contains($id)
         $row.Check.IsEnabled = $idle
         $result = $state.Results[$id]
-        $row.Status.Text = if (-not $result) { if ($row.App.note) { Get-DevKitText "note.$($row.App.note)" } else { '' } }
-        elseif ($result.Reason) { Get-DevKitText "reason.$($result.Reason)" }
-        else { Get-DevKitText "status.$($result.Status)" }
+        $row.Status.Text = Get-DevKitRowText $row.App $result
         $row.Status.Foreground = switch ($result.Status) {
             'Failed' { '#A3261B' }
             { $_ -in 'Installed', 'AlreadyCurrent' } { '#14663F' }
@@ -241,7 +256,7 @@ function Receive-DevKitEvent([hashtable]$Ui, $Message) {
             $state.Phase = 'Idle'
             $state.Selected.Clear()
             foreach ($id in $Message.List.Selected) { [void]$state.Selected.Add($id) }
-            $Ui.StatusText.Text = if ($Message.List.Skipped.Count) { Get-DevKitText 'loadedSkipped' $state.Selected.Count, ($Message.List.Skipped -join ', ') }
+            $Ui.StatusText.Text = if ($Message.List.Skipped.Count) { Get-DevKitText 'loadedSkipped' $state.Selected.Count, (Format-DevKitSkipped $Message.List.Skipped) }
             else { Get-DevKitText 'loaded' $state.Selected.Count }
         }
         'ListFailed' { $state.Phase = 'Idle'; Show-DevKitError $Ui $Message.Error }
