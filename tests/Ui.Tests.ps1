@@ -37,6 +37,26 @@ Describe 'Window' {
     It 'shows the note of an app' { (New-TestUi).Rows.docker.Status.Text | Should -Match 'restart' }
 }
 
+Describe 'Opening pages' {
+    BeforeEach { Mock Start-Process {} }
+    It 'passes a short address straight to the desktop' {
+        Open-DevKitUrl 'https://github.com/new?name=devkit-list&visibility=public'
+        Should -Invoke Start-Process -Times 1 -ParameterFilter { $FilePath -eq 'explorer.exe' -and $ArgumentList -eq '"https://github.com/new?name=devkit-list&visibility=public"' }
+    }
+    It 'opens the page for a full list without cutting the address' {
+        $temp = $env:TEMP
+        try {
+            $env:TEMP = "$TestDrive"
+            $url = Get-DevKitSaveUrl ali NoFile (ConvertTo-DevKitList $catalog.id)
+            Open-DevKitUrl $url
+        }
+        finally { $env:TEMP = $temp }
+        $file = Join-Path $TestDrive 'DevKit-page.url'
+        Should -Invoke Start-Process -Times 1 -ParameterFilter { $FilePath -eq 'explorer.exe' -and $ArgumentList -eq "`"$file`"" }
+        Get-Content $file | Should -Contain "URL=$url"
+    }
+}
+
 Describe 'Coming to the front' {
     It 'restores a minimized window when a second start signals it' {
         $name = "Local\DevKitShowTest$PID"

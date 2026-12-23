@@ -15,7 +15,15 @@ function Confirm-DevKit([string]$Text) {
 function Show-DevKitMessage([string]$Text) { [void][Windows.MessageBox]::Show($Text, 'DevKit', 'OK', 'Information') }
 
 # DevKit runs as administrator; explorer.exe hands the address to the normal desktop, so the browser does not.
-function Open-DevKitUrl([string]$Url) { Start-Process explorer.exe -ArgumentList "`"$Url`"" }
+# It cuts addresses at about 260 characters, so a long one travels inside a shortcut file.
+function Open-DevKitUrl([string]$Url) {
+    $target = $Url
+    if ($Url.Length -gt 200) {
+        $target = Join-Path $env:TEMP 'DevKit-page.url'
+        [IO.File]::WriteAllLines($target, [string[]]('[InternetShortcut]', "URL=$Url"), [Text.Encoding]::ASCII)
+    }
+    Start-Process explorer.exe -ArgumentList "`"$target`""
+}
 
 function Set-DevKitClipboard([string]$Text) { [Windows.Clipboard]::SetText($Text) }
 
