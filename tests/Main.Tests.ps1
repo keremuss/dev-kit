@@ -21,6 +21,21 @@ Describe 'Start' {
         Should -Invoke Start-DevKitElevated -Times 0
         Should -Invoke Show-DevKitMessage -Times 1 -ParameterFilter { $Text -eq (Get-DevKitText 'uacDenied') }
     }
+    It 'a second start brings the open window forward instead of showing a message' {
+        Mock Test-DevKitElevated { $true }
+        Mock Enter-DevKitSingleInstance {}
+        Mock Send-DevKitShowSignal { $true }
+        Start-DevKit
+        Should -Invoke Send-DevKitShowSignal -Times 1 -Exactly
+        Should -Invoke Show-DevKitMessage -Times 0
+    }
+    It 'explains itself when the open window cannot be reached' {
+        Mock Test-DevKitElevated { $true }
+        Mock Enter-DevKitSingleInstance {}
+        Mock Send-DevKitShowSignal { $false }
+        Start-DevKit
+        Should -Invoke Show-DevKitMessage -Times 1 -ParameterFilter { $Text -eq (Get-DevKitText 'alreadyRunning') }
+    }
     It 'explains a refused permission prompt' {
         Mock Start-DevKitElevated { throw 'canceled' }
         Start-DevKit

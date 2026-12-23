@@ -36,7 +36,7 @@ function New-DevKitRow($App) {
 function New-DevKitWindow([object[]]$Catalog) {
     $window = [Windows.Markup.XamlReader]::Parse($DevKitXaml)
     $ui = @{
-        Window = $window; Catalog = $Catalog; Rows = @{}; Groups = @{}; Timer = $null
+        Window = $window; Catalog = $Catalog; Rows = @{}; Groups = @{}; Timer = $null; ShowSignal = $null
         State  = @{
             Selected = New-Object System.Collections.Generic.HashSet[string]
             Phase = 'Idle'; Results = @{}; RunIds = @()
@@ -87,6 +87,7 @@ function New-DevKitWindow([object[]]$Catalog) {
     $ui.SearchBox.Add_TextChanged({ Invoke-DevKitAction $this 'Search' })
     $ui.UserNameBox.Add_TextChanged({ Invoke-DevKitAction $this 'UserName' })
     $ui.UserNameBox.Add_KeyDown({ if ($_.Key -eq 'Return') { Invoke-DevKitAction $this 'Load' } })
+    $window.Add_ContentRendered({ Show-DevKitInFront $this.Tag })
     $window.Add_Closing({ if (-not (Test-DevKitMayClose $this.Tag)) { $_.Cancel = $true } })
 
     Update-DevKitUi $ui
@@ -272,7 +273,16 @@ function Receive-DevKitEvent([hashtable]$Ui, $Message) {
     }
 }
 
+# The start console is hidden, so Windows opens the window behind the others. A short Topmost lifts it.
+function Show-DevKitInFront([hashtable]$Ui) {
+    if ($Ui.Window.WindowState -eq 'Minimized') { $Ui.Window.WindowState = 'Normal' }
+    $Ui.Window.Topmost = $true
+    [void]$Ui.Window.Activate()
+    $Ui.Window.Topmost = $false
+}
+
 function Receive-DevKitEvents([hashtable]$Ui) {
+    if ($Ui.ShowSignal -and $Ui.ShowSignal.WaitOne(0)) { Show-DevKitInFront $Ui }
     $message = $null
     $changed = $false
     while ($Ui.State.Queue.TryDequeue([ref]$message)) {

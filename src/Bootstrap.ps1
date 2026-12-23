@@ -38,6 +38,16 @@ function Enter-DevKitSingleInstance([string]$Name = 'Global\DevKit') {
     $null
 }
 
+# A second start uses this signal to ask the open window to come forward.
+function New-DevKitShowSignal([string]$Name = 'Global\DevKitShow') {
+    New-Object Threading.EventWaitHandle($false, [Threading.EventResetMode]::AutoReset, $Name)
+}
+
+function Send-DevKitShowSignal([string]$Name = 'Global\DevKitShow') {
+    try { $signal = [Threading.EventWaitHandle]::OpenExisting($Name) } catch { return $false } # Not there, or another account's.
+    try { $signal.Set() } finally { $signal.Dispose() }
+}
+
 # Versions before 1.4 do not know --disable-interactivity, so every install would fail.
 function Find-DevKitWinget {
     $candidates = @(Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object Source)

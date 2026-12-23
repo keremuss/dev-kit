@@ -11,14 +11,20 @@ function Start-DevKit {
     }
 
     $mutex = Enter-DevKitSingleInstance
-    if (-not $mutex) { Show-DevKitMessage (Get-DevKitText 'alreadyRunning'); return }
+    if (-not $mutex) {
+        if (-not (Send-DevKitShowSignal)) { Show-DevKitMessage (Get-DevKitText 'alreadyRunning') }
+        return
+    }
     $log = $null
+    $signal = $null
     try {
         if ((Test-DevKitAccountChanged $origin) -and -not (Confirm-DevKit (Get-DevKitText 'accountChanged'))) { return }
         $log = New-DevKitLog (Join-Path $env:LOCALAPPDATA 'DevKit\logs')
         Write-DevKitLog $log INFO 'started' @{ windows = [string][Environment]::OSVersion.Version; powershell = [string]$PSVersionTable.PSVersion }
         $ui = New-DevKitWindow (Get-DevKitCatalog)
         $ui.State.LogPath = $log
+        $signal = New-DevKitShowSignal
+        $ui.ShowSignal = $signal
         Start-DevKitTimer $ui
         Start-DevKitPrepare $ui
         [void]$ui.Window.ShowDialog()
@@ -30,6 +36,7 @@ function Start-DevKit {
         Show-DevKitMessage (Get-DevKitText 'error.Unexpected')
     }
     finally {
+        if ($signal) { $signal.Dispose() }
         $mutex.ReleaseMutex()
         $mutex.Dispose()
     }

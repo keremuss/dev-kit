@@ -37,6 +37,23 @@ Describe 'Window' {
     It 'shows the note of an app' { (New-TestUi).Rows.docker.Status.Text | Should -Match 'restart' }
 }
 
+Describe 'Coming to the front' {
+    It 'restores a minimized window when a second start signals it' {
+        $name = "Local\DevKitShowTest$PID"
+        $ui = New-TestUi
+        $ui.ShowSignal = New-DevKitShowSignal $name
+        $ui.Window.WindowState = 'Minimized'
+        Receive-DevKitEvents $ui
+        $ui.Window.WindowState | Should -Be 'Minimized'
+        Send-DevKitShowSignal $name | Should -BeTrue
+        Receive-DevKitEvents $ui
+        $ui.Window.WindowState | Should -Be 'Normal'
+        $ui.Window.Topmost | Should -BeFalse
+        $ui.ShowSignal.Dispose()
+    }
+    It 'reports when there is no window to signal' { Send-DevKitShowSignal "Local\DevKitNobody$PID" | Should -BeFalse }
+}
+
 Describe 'Selection' {
     It 'disables Install and Save when nothing is selected' {
         $ui = New-TestUi
