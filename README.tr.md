@@ -4,7 +4,7 @@
 
 Bilgisayara format mı attın? CMD'ye tek satır yapıştır, yazılımcı araçlarını işaretle, hepsini son sürümleriyle tek tıkla kur.
 
-> **Erken sürüm.** DevKit hâlâ geliştiriliyor: uygulama listesi kısa ve yeni kurulmuş bir Windows'ta henüz denenmedi.
+> **Erken sürüm.** DevKit hâlâ geliştiriliyor ve yeni kurulmuş bir Windows'ta henüz denenmedi. Eksik veya bozuk bir şey görürsen [Issues](https://github.com/keremuss/dev-kit/issues) bölümüne yaz.
 
 ![DevKit penceresi](docs/screenshot-tr.png)
 
@@ -41,6 +41,12 @@ certutil -hashfile devkit.ps1 SHA256
 type devkit.ps1.sha256
 ```
 
+[GitHub CLI](https://cli.github.com) ile dosyanın birinin bilgisayarında değil, GitHub tarafından bu depodan üretildiğini de doğrulayabilirsin:
+
+```
+gh attestation verify devkit.ps1 --repo keremuss/dev-kit
+```
+
 İki özet aynı olmalı. Bu, bozuk indirmeyi yakalar; deponun kendisi ele geçirilirse korumaz. `devkit.ps1` dosyasını oku, sonra `powershell -ExecutionPolicy Bypass -File devkit.ps1` ile çalıştır.
 
 ## Bilmen gerekenler
@@ -49,6 +55,7 @@ type devkit.ps1.sha256
 - Kurulu bir uygulamanın yeni sürümü varsa güncellenir, yoksa dokunulmaz. DevKit'i iki kez çalıştırmak zararsızdır.
 - Bir uygulama kurulamazsa diğerleri devam eder. **Tekrar dene** yalnızca başarısız olanları kurar.
 - PostgreSQL parola sormadan kurulur. Kullanmadan önce `postgres` kullanıcısının parolasını değiştir.
+- MongoDB arka planda parolasız çalışır ve yalnızca bu bilgisayardan bağlantı kabul eder. Ağa açmadan önce erişim denetimini aç.
 - Docker Desktop yeniden başlatma isteyebilir.
 - Günlükler bilgisayarında, `%LOCALAPPDATA%\DevKit\logs` klasöründe kalır. DevKit kullanım verisi toplamaz.
 - Kapsam dışı: Mac ve Linux, uygulama ayarlarını yedekleme, uygulama kaldırma, eski sürüm seçme.

@@ -22,6 +22,11 @@ BeforeAll {
 }
 
 Describe 'Window' {
+    It 'says where the list is kept, on screen and to screen readers' {
+        $ui = New-TestUi
+        $ui.UserNameHint.Text | Should -Be (Get-DevKitText 'userNameHint')
+        [Windows.Automation.AutomationProperties]::GetHelpText($ui.UserNameBox) | Should -Be $ui.UserNameHint.Text
+    }
     It 'creates every named control with an automation name' {
         $ui = New-TestUi
         foreach ($name in 'UserNameBox', 'LoadButton', 'SearchBox', 'CatalogPanel', 'CountText', 'ClearButton', 'SaveButton', 'InstallButton', 'StopButton', 'RetryButton', 'LogButton', 'StatusText', 'LicenseText') {
@@ -30,10 +35,11 @@ Describe 'Window' {
                 [Windows.Automation.AutomationProperties]::GetName($ui[$name]) | Should -Not -BeNullOrEmpty -Because $name
             }
         }
-        $ui.Rows.Count | Should -Be 30
+        $ui.Rows.Count | Should -Be @($catalog).Count
         foreach ($row in $ui.Rows.Values) { [Windows.Automation.AutomationProperties]::GetName($row.Check) | Should -Not -BeNullOrEmpty }
     }
     It 'shows the license notice next to Install' { (New-TestUi).LicenseText.Text | Should -Match 'license' }
+    It 'warns that a database starts without a password' { (New-TestUi).Rows.mongodb.Status.Text | Should -Be (Get-DevKitText 'note.noPassword') }
     It 'shows the note of an app' { (New-TestUi).Rows.docker.Status.Text | Should -Match 'restart' }
 }
 
@@ -113,6 +119,175 @@ Describe 'Selection' {
         Invoke-Click $ui.ClearButton
         $ui.State.Selected.Count | Should -Be 0
         $ui.Rows.git.Check.IsChecked | Should -BeFalse
+    }
+}
+
+Describe 'Very long list' {
+    It 'is copied instead of being cut in the address' {
+        Mock Open-DevKitUrl {}
+        Mock Set-DevKitClipboard {}
+        Mock ConvertTo-DevKitList { 'x' * 2000 }
+        $ui = New-TestUi git
+        Open-DevKitSavePage $ui 'NoFile' 'ali'
+        Should -Invoke Set-DevKitClipboard -Times 1 -Exactly
+        Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -eq 'https://github.com/ali/devkit-list/new/main?filename=devkit.json' }
+        $ui.StatusText.Text | Should -Be (Get-DevKitText 'saveNoFileLong')
+    }
+    It 'is not needed for the whole catalog' {
+        (Get-DevKitSaveUrl ('a' * 39) NoFile (ConvertTo-DevKitList $catalog.id)).Length | Should -BeLessOrEqual $DevKitMaxUrlLength
+    }
+}
+
+Describe 'Window size' {
+    It 'fits a small screen but never below its minimum' {
+        $w = (New-TestUi).Window
+        $w.Width = 1120; $w.Height = 720
+        Limit-DevKitWindow $w (New-Object Windows.Rect 0, 0, 1280, 680)
+        $w.Width, $w.Height | Should -Be 1120, 680
+        Limit-DevKitWindow $w (New-Object Windows.Rect 0, 0, 640, 400)
+        $w.Width, $w.Height | Should -Be $w.MinWidth, $w.MinHeight
+    }
+}
+
+Describe 'Category menu' {
+    BeforeAll {
+        function Select-View($Ui, $View) { $Ui.CategoryList.SelectedItem = $Ui.Views[$View].Item }
+        function Get-Shown($Ui) { @($Ui.Rows.Keys | Where-Object { $Ui.Rows[$_].Root.Visibility -eq 'Visible' }) }
+    }
+    It 'starts with all apps and shows how many each view holds' {
+        $ui = New-TestUi git
+        $ui.State.View | Should -Be 'all'
+        $ui.CategoryList.Items.Count | Should -Be ($DevKitCategories.Count + 2)
+        $ui.Views.all.Count.Text | Should -Be "$(@($catalog).Count)"
+        $ui.Views.selected.Count.Text | Should -Be '1'
+        $ui.Views.editors.Count.Text | Should -Be "$(@($catalog | Where-Object category -EQ 'editors').Count)"
+        foreach ($view in $ui.Views.Values) { [Windows.Automation.AutomationProperties]::GetName($view.Item) | Should -Match '\S.*\d' }
+    }
+    It 'shows one category at a time' {
+        $ui = New-TestUi
+        Select-View $ui 'editors'
+        Get-Shown $ui | Sort-Object | Should -Be (@($catalog | Where-Object category -EQ 'editors').id | Sort-Object)
+        $ui.Groups.languages.Visibility | Should -Be 'Collapsed'
+        Select-View $ui 'all'
+        (Get-Shown $ui).Count | Should -Be @($catalog).Count
+    }
+    It 'searches the whole catalog, whatever was open' {
+        $ui = New-TestUi
+        Select-View $ui 'editors'
+        $ui.SearchBox.Text = 'docker'
+        $ui.State.View | Should -Be 'all'
+        $ui.CategoryList.SelectedItem | Should -Be $ui.Views.all.Item
+        Get-Shown $ui | Should -Be 'docker'
+    }
+    It 'choosing a category ends the search' {
+        $ui = New-TestUi
+        $ui.SearchBox.Text = 'docker'
+        Select-View $ui 'editors'
+        $ui.SearchBox.Text | Should -Be ''
+        $ui.State.View | Should -Be 'editors'
+        Get-Shown $ui | Should -Contain 'vscode'
+    }
+    It 'keeps an unticked app in place until the view is opened again' {
+        $ui = New-TestUi git, go
+        Select-View $ui 'selected'
+        Get-Shown $ui | Sort-Object | Should -Be 'git', 'go'
+        Set-Check $ui go $false
+        Get-Shown $ui | Sort-Object | Should -Be 'git', 'go'
+        $ui.Views.selected.Count.Text | Should -Be '1'
+        Select-View $ui 'all'
+        Select-View $ui 'selected'
+        Get-Shown $ui | Should -Be 'git'
+    }
+    It 'explains an empty selection' {
+        $ui = New-TestUi
+        Select-View $ui 'selected'
+        $ui.EmptyText.Visibility | Should -Be 'Visible'
+        $ui.EmptyText.Text | Should -Be (Get-DevKitText 'noneSelected')
+        $ui.SearchBox.Text = 'zzzz'
+        $ui.EmptyText.Text | Should -Be (Get-DevKitText 'noMatch')
+    }
+    It 'clearing empties the selection view' {
+        $ui = New-TestUi git
+        Select-View $ui 'selected'
+        Invoke-Click $ui.ClearButton
+        $ui.EmptyText.Visibility | Should -Be 'Visible'
+        $ui.Rows.git.Root.Visibility | Should -Be 'Collapsed'
+    }
+    It 'shows an app that is tried again after it was unticked' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git, go
+        Send-Result $ui git Installed
+        Send-Result $ui go Failed Download
+        $ui.State.Queue.Enqueue(@{ Type = 'Finished' })
+        Receive-DevKitEvents $ui
+        Set-Check $ui go $false
+        Invoke-Click $ui.RetryButton
+        Get-Shown $ui | Should -Contain 'go'
+        Select-View $ui 'editors'
+        Select-View $ui 'selected'
+        Get-Shown $ui | Should -Contain 'go'
+    }
+    It 'opens the selection when installing starts, and when a list arrives' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git
+        $ui.SearchBox.Text = 'go'
+        Invoke-Click $ui.InstallButton
+        $ui.State.View | Should -Be 'selected'
+        $ui.SearchBox.Text | Should -Be ''
+        Get-Shown $ui | Should -Be 'git'
+        $ui = New-TestUi
+        $ui.State.Queue.Enqueue(@{ Type = 'Loaded'; List = [pscustomobject]@{ Selected = @('go'); Skipped = @() } })
+        Receive-DevKitEvents $ui
+        $ui.State.View | Should -Be 'selected'
+        Get-Shown $ui | Should -Be 'go'
+    }
+}
+
+Describe 'Language' {
+    AfterEach { Set-DevKitLanguage en }
+    It 'switches every text at once and keeps the selection' {
+        $ui = New-TestUi git
+        Set-DevKitStatus $ui 'ready'
+        Invoke-Click $ui.LanguageButton
+        Get-DevKitText 'install' | Should -Be 'Kur'
+        $tr = Read-DevKitStrings tr
+        $ui.InstallButton.Content | Should -Be 'Kur'
+        $ui.StatusText.Text | Should -Be $tr['ready']
+        $ui.CountText.Text | Should -Be ($tr['count'] -f 1)
+        $ui.UserNameHint.Text | Should -Be $tr['userNameHint']
+        $ui.GroupTitles.editors.Text | Should -Be $tr['category.editors']
+        $ui.Views.selected.Label.Text | Should -Be $tr['view.selected']
+        [Windows.Automation.AutomationProperties]::GetName($ui.SearchBox) | Should -Be $tr['search']
+        $ui.Rows.docker.Status.Text | Should -Be $tr['note.reboot']
+        @($ui.State.Selected) | Should -Be 'git'
+        Invoke-Click $ui.LanguageButton
+        $ui.InstallButton.Content | Should -Be 'Install'
+    }
+    It 'leaves no English behind in any visible fixed text' {
+        $ui = New-TestUi
+        $names = 'TaglineText', 'UserNameLabel', 'UserNameHint', 'SearchLabel', 'EmptyText', 'LicenseText', 'CountText'
+        $buttons = 'LoadButton', 'ClearButton', 'SaveButton', 'InstallButton', 'StopButton', 'RetryButton', 'LogButton'
+        $before = @($names | ForEach-Object { $ui[$_].Text }) + @($buttons | ForEach-Object { $ui[$_].Content })
+        Invoke-Click $ui.LanguageButton
+        $after = @($names | ForEach-Object { $ui[$_].Text }) + @($buttons | ForEach-Object { $ui[$_].Content })
+        for ($i = 0; $i -lt $before.Count; $i++) { $after[$i] | Should -Not -Be $before[$i] }
+    }
+    It 'translates a finished summary with its restart line' {
+        $ui = New-TestUi docker
+        $ui.State.RunIds = @('docker')
+        Send-Result $ui docker NeedsReboot
+        $ui.State.Queue.Enqueue(@{ Type = 'Finished' })
+        Receive-DevKitEvents $ui
+        Invoke-Click $ui.LanguageButton
+        $tr = Read-DevKitStrings tr
+        $ui.StatusText.Text | Should -Be (($tr['summary'] -f 1, 0, 0) + ' ' + $tr['summaryReboot'])
+        $ui.Rows.docker.Status.Text | Should -Be $tr['status.NeedsReboot']
+    }
+    It 'is off while an installation runs' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git
+        Invoke-Click $ui.InstallButton
+        $ui.LanguageButton.IsEnabled | Should -BeFalse
     }
 }
 

@@ -13,15 +13,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write # The next two sign the proof of where the file was built.
+      attestations: write
     defaults:
       run:
         shell: powershell
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
-      - name: Build and publish
+      - name: Build
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -31,6 +32,13 @@ jobs:
           ./build.ps1
           $hash = (Get-FileHash dist/devkit.ps1 -Algorithm SHA256).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText("$PWD/dist/devkit.ps1.sha256", "$hash  devkit.ps1`n")
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with: { subject-path: dist/devkit.ps1 }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
           # v1.2.3-rc.1 becomes a pre-release: it can be tried without reaching the public command.
           $options = if ($env:TAG.Contains('-')) { '--prerelease' } else { '--latest' }
           gh release create $env:TAG dist/devkit.ps1 dist/devkit.ps1.sha256 --verify-tag --generate-notes $options

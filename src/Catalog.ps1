@@ -1,4 +1,4 @@
-$DevKitCategories = @('editors', 'languages', 'tools', 'databases', 'apps')
+$DevKitCategories = @('editors', 'languages', 'terminal', 'cloud', 'network', 'ai', 'databases', 'daily')
 
 function Test-DevKitAppId([object]$Id) { $Id -is [string] -and $Id -cmatch '\A[a-z0-9][a-z0-9-]{0,39}\z' }
 
