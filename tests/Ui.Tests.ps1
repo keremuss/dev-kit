@@ -39,6 +39,7 @@ Describe 'Window' {
         foreach ($row in $ui.Rows.Values) { [Windows.Automation.AutomationProperties]::GetName($row.Check) | Should -Not -BeNullOrEmpty }
     }
     It 'shows the license notice next to Install' { (New-TestUi).LicenseText.Text | Should -Match 'license' }
+    It 'warns that a database starts without a password' { (New-TestUi).Rows.mongodb.Status.Text | Should -Be (Get-DevKitText 'note.noPassword') }
     It 'shows the note of an app' { (New-TestUi).Rows.docker.Status.Text | Should -Match 'restart' }
 }
 

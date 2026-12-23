@@ -55,6 +55,7 @@ The two hashes must match. This catches a damaged download; it does not protect 
 - An app you already have is updated if a newer version exists; otherwise it is left alone. Running DevKit twice is safe.
 - If one app fails, the rest continue. **Try again** repeats only the failed ones.
 - PostgreSQL is installed without asking for a password. Change the password of the `postgres` user before you use it.
+- MongoDB runs in the background without a password and accepts connections only from this computer. Turn on access control before you open it to a network.
 - Docker Desktop may need a restart.
 - Logs stay on your computer, in `%LOCALAPPDATA%\DevKit\logs`. DevKit collects no usage data.
 - Not included: Mac and Linux, backing up app settings, removing apps, choosing an older version.

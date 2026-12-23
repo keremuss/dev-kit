@@ -3,7 +3,7 @@ BeforeDiscovery {
         'Waiting', 'Installing', 'Slow', 'Installed', 'AlreadyCurrent', 'NeedsReboot', 'Failed', 'Stopped' | ForEach-Object { "status.$_" }
         'Download', 'Network', 'Busy', 'RebootFirst', 'InUse', 'DiskFull', 'Security', 'NotFound', 'Policy', 'Cancelled', 'Unknown' | ForEach-Object { "reason.$_" }
         'editors', 'languages', 'terminal', 'cloud', 'network', 'ai', 'databases', 'daily' | ForEach-Object { "category.$_" }
-        'reboot', 'defaultPassword' | ForEach-Object { "note.$_" }
+        'reboot', 'defaultPassword', 'noPassword' | ForEach-Object { "note.$_" }
         'InvalidUserName', 'InvalidList', 'ListNotFound', 'Network', 'WingetMissing', 'Clipboard', 'Unexpected' | ForEach-Object { "error.$_" }
     )
 }

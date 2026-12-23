@@ -17,6 +17,12 @@ $app = @(Get-DevKitCatalog | Where-Object id -CEQ $Id)
 if ($app.Count -ne 1) { throw "Not in the catalog: $Id" }
 $winget = Initialize-DevKitWinget { param($m) Write-Information $m -InformationAction Continue }
 $log = New-DevKitLog (Join-Path ([IO.Path]::GetTempPath()) 'devkit-real-install')
+# CI machines come with some of the apps. Remove those first, or the installation proves nothing.
+& $winget list --id $app[0].wingetId --exact --accept-source-agreements --disable-interactivity | Out-Null
+if ($LASTEXITCODE -eq 0) {
+    & $winget uninstall --id $app[0].wingetId --exact --silent --accept-source-agreements --disable-interactivity
+    if ($LASTEXITCODE -ne 0) { throw 'The copy that came with this machine could not be removed.' }
+}
 $before = @(Get-Footprint)
 $events = New-Object System.Collections.Generic.List[object]
 Invoke-DevKitInstall -Apps $app -WingetPath $winget -LogPath $log -Control @{ StopRequested = $false } -OnEvent { param($e) $events.Add($e) }
@@ -25,4 +31,4 @@ Get-Content $log
 Get-Footprint | Where-Object { $before -notcontains $_ -and $_ -match "^port|$([regex]::Escape($Id))|sql|maria|mongo" } | ForEach-Object { "NEW $_" }
 $last = $events[$events.Count - 1]
 "RESULT $Id $($last.Status) $($last.Reason)"
-if ($last.Status -notin 'Installed', 'AlreadyCurrent', 'NeedsReboot') { exit 1 }
+if ($last.Status -notin 'Installed', 'NeedsReboot') { exit 1 }

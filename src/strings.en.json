@@ -51,6 +51,7 @@
   "category.databases": "Databases",
   "category.daily": "Everyday",
   "note.reboot": "May need a restart",
+  "note.noPassword": "Runs without a password",
   "note.defaultPassword": "Change the default password",
   "status.Waiting": "Waiting",
   "status.Installing": "Installing...",

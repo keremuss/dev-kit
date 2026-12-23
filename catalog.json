@@ -63,7 +63,7 @@
     {"id":"lm-studio","name":"LM Studio","category":"ai","wingetId":"ElementLabs.LMStudio"},
     {"id":"dbeaver","name":"DBeaver","category":"databases","wingetId":"DBeaver.DBeaver.Community"},
     {"id":"postgresql","name":"PostgreSQL","category":"databases","wingetId":"PostgreSQL.PostgreSQL.18","note":"defaultPassword","track":{"prefix":"PostgreSQL.PostgreSQL.","current":18,"suffix":"","step":1}},
-    {"id":"mongodb","name":"MongoDB","category":"databases","wingetId":"MongoDB.Server"},
+    {"id":"mongodb","name":"MongoDB","category":"databases","wingetId":"MongoDB.Server","note":"noPassword"},
     {"id":"mongodb-compass","name":"MongoDB Compass","category":"databases","wingetId":"MongoDB.Compass.Full"},
     {"id":"mysql","name":"MySQL","category":"databases","wingetId":"Oracle.MySQL"},
     {"id":"mysql-workbench","name":"MySQL Workbench","category":"databases","wingetId":"Oracle.MySQLWorkbench"},

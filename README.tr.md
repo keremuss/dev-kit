@@ -55,6 +55,7 @@ gh attestation verify devkit.ps1 --repo keremuss/dev-kit
 - Kurulu bir uygulamanın yeni sürümü varsa güncellenir, yoksa dokunulmaz. DevKit'i iki kez çalıştırmak zararsızdır.
 - Bir uygulama kurulamazsa diğerleri devam eder. **Tekrar dene** yalnızca başarısız olanları kurar.
 - PostgreSQL parola sormadan kurulur. Kullanmadan önce `postgres` kullanıcısının parolasını değiştir.
+- MongoDB arka planda parolasız çalışır ve yalnızca bu bilgisayardan bağlantı kabul eder. Ağa açmadan önce erişim denetimini aç.
 - Docker Desktop yeniden başlatma isteyebilir.
 - Günlükler bilgisayarında, `%LOCALAPPDATA%\DevKit\logs` klasöründe kalır. DevKit kullanım verisi toplamaz.
 - Kapsam dışı: Mac ve Linux, uygulama ayarlarını yedekleme, uygulama kaldırma, eski sürüm seçme.

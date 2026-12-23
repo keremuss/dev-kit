@@ -51,6 +51,7 @@
   "category.databases": "Veritabanları",
   "category.daily": "Günlük",
   "note.reboot": "Yeniden başlatma gerekebilir",
+  "note.noPassword": "Parolasız çalışır",
   "note.defaultPassword": "Varsayılan parolayı değiştir",
   "status.Waiting": "Bekliyor",
   "status.Installing": "Kuruluyor...",
