@@ -1,4 +1,5 @@
 # Builds once, then runs each test file in its own process, several at a time.
+# TestRegistry is off: parallel runs would fight over the registry key that Pester creates for it.
 # -Name takes one or more names: -Name Catalog,Build
 [CmdletBinding()]
 param([string]$Name = '*')
@@ -17,7 +18,7 @@ try {
         while (@($runs | Where-Object { -not $_.Process.HasExited }).Count -ge $maxParallel) { Start-Sleep -Milliseconds 100 }
         $log = Join-Path $work "$($file.BaseName).log"
         $command = "`$ProgressPreference='SilentlyContinue'; Import-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99; " +
-            "`$c = New-PesterConfiguration; `$c.Run.Path = '$($file.FullName.Replace("'", "''"))'; `$c.Run.PassThru = `$true; `$c.Output.Verbosity = 'Detailed'; `$c.Output.RenderMode = 'Plaintext'; `$r = Invoke-Pester -Configuration `$c; " +
+            "`$c = New-PesterConfiguration; `$c.Run.Path = '$($file.FullName.Replace("'", "''"))'; `$c.Run.PassThru = `$true; `$c.TestRegistry.Enabled = `$false; `$c.Output.Verbosity = 'Detailed'; `$c.Output.RenderMode = 'Plaintext'; `$r = Invoke-Pester -Configuration `$c; " +
             "if (`$r.Result -ne 'Passed' -or `$r.TotalCount -eq 0) { exit 1 }"
         $runner = Join-Path $work "$($file.BaseName).ps1"
         [IO.File]::WriteAllText($runner, $command, [Text.Encoding]::Unicode)
