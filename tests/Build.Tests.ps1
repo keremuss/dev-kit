@@ -18,6 +18,18 @@ Describe 'Built file' {
         [void](& powershell -NoProfile -ExecutionPolicy Bypass -File "$copy/build.ps1")
         "$copy/dist/devkit.ps1" | Should -Exist
     }
+    It 'restarts the same release with administrator rights, not the latest one' {
+        $file = Join-Path $TestDrive 'release.ps1'
+        [void](& "$PSScriptRoot/../build.ps1" -OutFile $file -Version 'v1.2.0-rc.1')
+        $env:DEVKIT_NO_START = '1'
+        . $file
+        Get-DevKitElevationCommand '' 'S-1-5-21-1' | Should -Match ([regex]::Escape('irm https://github.com/keremuss/dev-kit/releases/download/v1.2.0-rc.1/devkit.ps1 | iex'))
+        Add-Type -AssemblyName PresentationFramework
+        (New-DevKitWindow (Get-DevKitCatalog)).Window.Title | Should -Be 'DevKit v1.2.0-rc.1'
+    }
+    It 'refuses a version that is not a release tag' {
+        { & "$PSScriptRoot/../build.ps1" -OutFile (Join-Path $TestDrive 'bad.ps1') -Version "v1'; calc" } | Should -Throw 'Not a version tag*'
+    }
     It 'refuses non-ASCII source' {
         $copy = Join-Path $TestDrive 'repo'
         [void](New-Item -ItemType Directory $copy)

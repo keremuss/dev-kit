@@ -72,6 +72,7 @@ function New-DevKitWindow([object[]]$Catalog) {
         $ui[$name] = $window.FindName($name)
     }
     $window.Tag = $ui
+    $window.Title = "DevKit $DevKitVersion".Trim()
 
     foreach ($view in @('all', 'selected') + $DevKitCategories) {
         $ui.Views[$view] = New-DevKitView $view

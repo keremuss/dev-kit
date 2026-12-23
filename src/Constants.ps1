@@ -1,6 +1,7 @@
 # Single source for addresses and limits.
 $DevKitRepo = 'keremuss/dev-kit'
-$DevKitScriptUrl = "https://github.com/$DevKitRepo/releases/latest/download/devkit.ps1"
+# DevKit downloads itself again to start as administrator. It must get the release that is running, not a newer or older one.
+$DevKitScriptUrl = "https://github.com/$DevKitRepo/releases/$(if ($DevKitVersion) { "download/$DevKitVersion" } else { 'latest/download' })/devkit.ps1"
 $DevKitListRepo = 'devkit-list'
 $DevKitListFile = 'devkit.json'
 $DevKitMaxListBytes = 65536
