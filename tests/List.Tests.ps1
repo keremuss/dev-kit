@@ -93,10 +93,10 @@ Describe 'HTTP' {
                         $c = $l.GetContext()
                         $path = $c.Request.Url.AbsolutePath
                         if ($path -eq '/hang') { continue }
-                        if ($path -eq '/missing') { $c.Response.StatusCode = 404 }
-                        $text = if ($path -eq '/big') { 'x' * 70000 } else { [char]0x131 + 'ok' }
+                        if ($path -like '/missing*') { $c.Response.StatusCode = 404 }
+                        $text = if ($path -like '*big') { 'x' * 70000 } else { [char]0x131 + 'ok' }
                         $b = [Text.Encoding]::UTF8.GetBytes($text)
-                        $c.Response.OutputStream.Write($b, 0, $b.Length)
+                        if ($c.Request.HttpMethod -ne 'HEAD') { $c.Response.OutputStream.Write($b, 0, $b.Length) }
                         $c.Response.Close()
                     }
                     catch { Start-Sleep -Milliseconds 20 }
@@ -115,5 +115,9 @@ Describe 'HTTP' {
     }
     It 'returns 404 as a status' { (Invoke-DevKitHttp "$base/missing").Status | Should -Be 404 }
     It 'stops reading an oversized body' { (Invoke-DevKitHttp "$base/big").Truncated | Should -BeTrue }
+    It 'sees that a page is missing even when the error page is large, as on GitHub' {
+        Test-DevKitUrlExists "$base/missing-big" | Should -BeFalse
+        Test-DevKitUrlExists "$base/ok" | Should -BeTrue
+    }
     It 'times out' { { Invoke-DevKitHttp "$base/hang" -TimeoutSeconds 1 } | Should -Throw 'Network' }
 }

@@ -48,12 +48,13 @@ function ConvertTo-DevKitList {
 # Returns every HTTP status as data; throws 'Network' only when there is no answer.
 function Invoke-DevKitHttp {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Url, [int]$TimeoutSeconds = $DevKitHttpTimeoutSeconds)
+    param([Parameter(Mandatory)][string]$Url, [int]$TimeoutSeconds = $DevKitHttpTimeoutSeconds, [string]$Method = 'GET')
 
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $response = $null
     try {
         $request = [Net.WebRequest]::CreateHttp($Url)
+        $request.Method = $Method
         $request.UserAgent = 'DevKit'
         $request.Timeout = $TimeoutSeconds * 1000
         $request.ReadWriteTimeout = $TimeoutSeconds * 1000
@@ -99,7 +100,8 @@ function Get-DevKitRemoteList {
 }
 
 function Test-DevKitUrlExists([string]$Url) {
-    switch ((Invoke-DevKitHttp $Url).Status) {
+    # HEAD, because .NET drops the connection when an error page is over 64 KB, and GitHub's 404 page is.
+    switch ((Invoke-DevKitHttp $Url -Method HEAD).Status) {
         200 { $true }
         404 { $false }
         default { throw 'Network' }

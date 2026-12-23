@@ -8,7 +8,9 @@ Durum: ✅ yapıldı, ⬜ denenmedi. Son güncelleme: 2026-12-23, v0.1.0 öncesi
 | Gizli konsoldan açılan pencerenin görünmesi | ✅ geliştirme makinesi | ⬜ |
 | Gerçek winget ile olmayan paketin "bulunamadı" vermesi | ✅ geliştirme makinesi | ⬜ |
 | 30 kimliğin winget'te bulunması | ✅ geliştirme makinesi | ⬜ |
-| README komutuyla açılış, UAC onayı ve reddi | ⬜ | ⬜ |
+| Yerel dosyayla açılış ve UAC onayı | ✅ geliştirme makinesi | ⬜ |
+| Bir uygulamanın (7-Zip) pencereden kurulması | ✅ geliştirme makinesi | ⬜ |
+| README komutuyla açılış, UAC reddi | ⬜ | ⬜ |
 | winget'siz temiz Windows'ta açılış | ⬜ | ⬜ |
 | 30 uygulamanın gerçekten kurulması | ⬜ | ⬜ |
 | Docker sonrası yeniden başlatma | ⬜ | ⬜ |
