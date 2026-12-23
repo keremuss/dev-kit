@@ -1,0 +1,58 @@
+name: Apps
+# An app may enter the catalog only if it really installs on a clean Windows.
+on:
+  pull_request:
+    paths: [catalog.json]
+  workflow_dispatch:
+    inputs:
+      id:
+        description: One app id from catalog.json
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: powershell
+jobs:
+  pick:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    outputs:
+      ids: ${{ steps.pick.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ONE: ${{ inputs.id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ONE) { $ids = ConvertTo-Json -InputObject @($env:ONE) -Compress }
+          else {
+            $old = Join-Path $env:RUNNER_TEMP 'old.json'
+            $text = (git show "$($env:BASE):catalog.json") -join "`n"
+            if ($LASTEXITCODE -ne 0) { throw 'The base catalog could not be read.' }
+            [IO.File]::WriteAllText($old, $text)
+            $ids = ./tools/Get-ChangedApps.ps1 -OldPath $old -NewPath catalog.json
+          }
+          Write-Host $ids
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "ids=$ids`n")
+  install:
+    needs: pick
+    if: needs.pick.outputs.ids != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJson(needs.pick.outputs.ids) }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - env:
+          ID: ${{ matrix.id }}
+        run: ./tools/Test-RealInstall.ps1 -Id $env:ID

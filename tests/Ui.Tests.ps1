@@ -35,7 +35,7 @@ Describe 'Window' {
                 [Windows.Automation.AutomationProperties]::GetName($ui[$name]) | Should -Not -BeNullOrEmpty -Because $name
             }
         }
-        $ui.Rows.Count | Should -Be 30
+        $ui.Rows.Count | Should -Be @($catalog).Count
         foreach ($row in $ui.Rows.Values) { [Windows.Automation.AutomationProperties]::GetName($row.Check) | Should -Not -BeNullOrEmpty }
     }
     It 'shows the license notice next to Install' { (New-TestUi).LicenseText.Text | Should -Match 'license' }
