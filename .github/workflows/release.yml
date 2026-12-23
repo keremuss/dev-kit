@@ -1,0 +1,37 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: checks
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:TAG -notmatch '\Av\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\z') { throw "Not a version tag: $env:TAG" }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'The tag is not on main.' }
+          ./build.ps1
+          $hash = (Get-FileHash dist/devkit.ps1 -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$PWD/dist/devkit.ps1.sha256", "$hash  devkit.ps1`n")
+          # v1.2.3-rc.1 becomes a pre-release: it can be tried without reaching the public command.
+          $options = if ($env:TAG.Contains('-')) { '--prerelease' } else { '--latest' }
+          gh release create $env:TAG dist/devkit.ps1 dist/devkit.ps1.sha256 --verify-tag --generate-notes $options
+          if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -1,0 +1,361 @@
+BeforeAll {
+    $env:DEVKIT_NO_START = '1'
+    . "$PSScriptRoot/../dist/devkit.ps1"
+    Add-Type -AssemblyName PresentationFramework
+    Set-DevKitLanguage en
+    $catalog = Get-DevKitCatalog
+    $clickEvent = [Windows.Controls.Primitives.ButtonBase]::ClickEvent
+
+    function New-TestUi([string[]]$Select) {
+        $ui = New-DevKitWindow $catalog
+        $ui.State.WingetPath = 'winget.exe'
+        $ui.State.LogPath = New-DevKitLog (Join-Path $TestDrive 'logs')
+        foreach ($id in $Select) { Set-Check $ui $id $true }
+        Update-DevKitUi $ui
+        $ui
+    }
+    function Invoke-Click($Control) { $Control.RaiseEvent((New-Object Windows.RoutedEventArgs $clickEvent)) }
+    function Set-Check($Ui, $Id, $Value) { $Ui.Rows[$Id].Check.IsChecked = $Value; Invoke-Click $Ui.Rows[$Id].Check }
+    function Send-Result($Ui, $Id, $Status, $Reason = '') {
+        $Ui.State.Queue.Enqueue(@{ Type = 'App'; Event = [pscustomobject]@{ AppId = $Id; Status = $Status; Reason = $Reason } })
+    }
+}
+
+Describe 'Window' {
+    It 'creates every named control with an automation name' {
+        $ui = New-TestUi
+        foreach ($name in 'UserNameBox', 'LoadButton', 'SearchBox', 'CatalogPanel', 'CountText', 'ClearButton', 'SaveButton', 'InstallButton', 'StopButton', 'RetryButton', 'LogButton', 'StatusText', 'LicenseText') {
+            $ui[$name] | Should -Not -BeNullOrEmpty -Because $name
+            if ($name -like '*Button' -or $name -like '*Box') {
+                [Windows.Automation.AutomationProperties]::GetName($ui[$name]) | Should -Not -BeNullOrEmpty -Because $name
+            }
+        }
+        $ui.Rows.Count | Should -Be 30
+        foreach ($row in $ui.Rows.Values) { [Windows.Automation.AutomationProperties]::GetName($row.Check) | Should -Not -BeNullOrEmpty }
+    }
+    It 'shows the license notice next to Install' { (New-TestUi).LicenseText.Text | Should -Match 'license' }
+    It 'shows the note of an app' { (New-TestUi).Rows.docker.Status.Text | Should -Match 'restart' }
+}
+
+Describe 'Opening pages' {
+    BeforeEach { Mock Start-Process {} }
+    It 'passes a short address straight to the desktop' {
+        Open-DevKitUrl 'https://github.com/new?name=devkit-list&visibility=public'
+        Should -Invoke Start-Process -Times 1 -ParameterFilter { $FilePath -eq 'explorer.exe' -and $ArgumentList -eq '"https://github.com/new?name=devkit-list&visibility=public"' }
+    }
+    It 'opens the page for a full list without cutting the address' {
+        $temp = $env:TEMP
+        try {
+            $env:TEMP = "$TestDrive"
+            $url = Get-DevKitSaveUrl ali NoFile (ConvertTo-DevKitList $catalog.id)
+            Open-DevKitUrl $url
+        }
+        finally { $env:TEMP = $temp }
+        $file = Join-Path $TestDrive 'DevKit-page.url'
+        Should -Invoke Start-Process -Times 1 -ParameterFilter { $FilePath -eq 'explorer.exe' -and $ArgumentList -eq "`"$file`"" }
+        Get-Content $file | Should -Contain "URL=$url"
+    }
+}
+
+Describe 'Coming to the front' {
+    It 'restores a minimized window when a second start signals it' {
+        $name = "Local\DevKitShowTest$PID"
+        $ui = New-TestUi
+        $ui.ShowSignal = New-DevKitShowSignal $name
+        $ui.Window.WindowState = 'Minimized'
+        Receive-DevKitEvents $ui
+        $ui.Window.WindowState | Should -Be 'Minimized'
+        Send-DevKitShowSignal $name | Should -BeTrue
+        Receive-DevKitEvents $ui
+        $ui.Window.WindowState | Should -Be 'Normal'
+        $ui.Window.Topmost | Should -BeFalse
+        $ui.ShowSignal.Dispose()
+    }
+    It 'reports when there is no window to signal' { Send-DevKitShowSignal "Local\DevKitNobody$PID" | Should -BeFalse }
+}
+
+Describe 'Selection' {
+    It 'disables Install and Save when nothing is selected' {
+        $ui = New-TestUi
+        $ui.InstallButton.IsEnabled | Should -BeFalse
+        $ui.SaveButton.IsEnabled | Should -BeFalse
+        Set-Check $ui git $true
+        $ui.InstallButton.IsEnabled | Should -BeTrue
+        $ui.SaveButton.IsEnabled | Should -BeTrue
+        Set-Check $ui git $false
+        $ui.InstallButton.IsEnabled | Should -BeFalse
+    }
+    It 'keeps Install disabled until winget is ready' {
+        $ui = New-TestUi git
+        $ui.State.WingetPath = ''
+        Update-DevKitUi $ui
+        $ui.InstallButton.IsEnabled | Should -BeFalse
+        $ui.State.Queue.Enqueue(@{ Type = 'Ready'; Path = 'winget.exe' })
+        Receive-DevKitEvents $ui
+        $ui.InstallButton.IsEnabled | Should -BeTrue
+    }
+    It 'keeps hidden selections while filtering' {
+        $ui = New-TestUi git
+        $ui.SearchBox.Text = 'VS code'
+        $ui.Rows.git.Root.Visibility | Should -Be 'Collapsed'
+        $ui.Rows.vscode.Root.Visibility | Should -Be 'Visible'
+        @($ui.State.Selected) | Should -Be 'git'
+        $ui.CountText.Text | Should -Match '1'
+    }
+    It 'says so when nothing matches' {
+        $ui = New-TestUi
+        $ui.EmptyText.Visibility | Should -Be 'Collapsed'
+        $ui.SearchBox.Text = 'zzzz'
+        $ui.EmptyText.Visibility | Should -Be 'Visible'
+    }
+    It 'clears everything' {
+        $ui = New-TestUi git, go
+        Invoke-Click $ui.ClearButton
+        $ui.State.Selected.Count | Should -Be 0
+        $ui.Rows.git.Check.IsChecked | Should -BeFalse
+    }
+}
+
+Describe 'Installing' {
+    BeforeEach { Mock Start-DevKitTask { & $Function -Queue $Ui.State.Queue @Parameters } }
+
+    It 'locks inputs while installing' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git
+        Invoke-Click $ui.InstallButton
+        $ui.State.Phase | Should -Be 'Installing'
+        foreach ($name in 'InstallButton', 'LoadButton', 'SaveButton', 'ClearButton', 'UserNameBox') { $ui[$name].IsEnabled | Should -BeFalse -Because $name }
+        $ui.Rows.git.Check.IsEnabled | Should -BeFalse
+        $ui.StopButton.Visibility | Should -Be 'Visible'
+        Invoke-Click $ui.StopButton
+        $ui.State.Control.StopRequested | Should -BeTrue
+        $ui.StopButton.IsEnabled | Should -BeFalse
+    }
+    It 'a second Install click starts nothing' {
+        Mock Start-DevKitTask {}
+        $ui = New-TestUi git
+        Invoke-Click $ui.InstallButton
+        Invoke-Click $ui.InstallButton
+        Should -Invoke Start-DevKitTask -Times 1 -Exactly
+    }
+    It 'warns and does not start when offline' {
+        Mock Test-DevKitOnline { $false }
+        Mock Invoke-DevKitInstall {}
+        $ui = New-TestUi git
+        Invoke-Click $ui.InstallButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Invoke-DevKitInstall -Times 0
+        $ui.State.Phase | Should -Be 'Idle'
+        $ui.StatusText.Text | Should -Match 'internet'
+        @($ui.State.Selected) | Should -Be 'git'
+    }
+    It 'shows Retry only when something failed, and retries only that' {
+        Mock Test-DevKitOnline { $true }
+        Mock Invoke-DevKitInstall {}
+        $ui = New-TestUi git, go
+        $ui.RetryButton.Visibility | Should -Be 'Collapsed'
+        Invoke-Click $ui.InstallButton
+        $null = $ui.State.Queue.TryDequeue([ref]$null) # hold back Finished
+        Send-Result $ui git Installed
+        Send-Result $ui go Failed Download
+        $ui.State.Queue.Enqueue(@{ Type = 'Finished' })
+        Receive-DevKitEvents $ui
+        $ui.State.Phase | Should -Be 'Done'
+        $ui.RetryButton.Visibility | Should -Be 'Visible'
+        $ui.Rows.go.Status.Text | Should -Match 'download'
+        Invoke-Click $ui.RetryButton
+        Should -Invoke Invoke-DevKitInstall -Times 1 -Exactly -ParameterFilter { @($Apps).Count -eq 1 -and $Apps[0].id -eq 'go' }
+    }
+    It 'keeps the password warning after PostgreSQL is installed' {
+        $ui = New-TestUi postgresql
+        Send-Result $ui postgresql Installed
+        Receive-DevKitEvents $ui
+        $ui.Rows.postgresql.Status.Text | Should -Match 'Installed.*password'
+        Send-Result $ui postgresql Failed Download
+        Receive-DevKitEvents $ui
+        $ui.Rows.postgresql.Status.Text | Should -Not -Match 'password'
+    }
+    It 'does not offer Retry when all went well' {
+        $ui = New-TestUi git
+        $ui.State.Phase = 'Installing'
+        Send-Result $ui git Installed
+        $ui.State.Queue.Enqueue(@{ Type = 'Finished' })
+        Receive-DevKitEvents $ui
+        $ui.RetryButton.Visibility | Should -Be 'Collapsed'
+        $ui.InstallButton.IsEnabled | Should -BeTrue
+    }
+    It 'recovers when the background task crashes' {
+        $ui = New-TestUi git
+        $ui.State.Phase = 'Installing'
+        $ui.State.Queue.Enqueue(@{ Type = 'Crashed'; Error = 'secret detail' })
+        Receive-DevKitEvents $ui
+        $ui.State.Phase | Should -Be 'Idle'
+        $ui.StatusText.Text | Should -Not -Match 'secret detail'
+        Get-Content $ui.State.LogPath -Raw | Should -Match 'secret detail'
+    }
+    It 'asks before closing during an install' {
+        $ui = New-TestUi git
+        $ui.State.Phase = 'Installing'
+        Mock Confirm-DevKit { $false }
+        Test-DevKitMayClose $ui | Should -BeFalse
+        $ui.State.Control.StopRequested | Should -BeFalse
+        Mock Confirm-DevKit { $true }
+        Test-DevKitMayClose $ui | Should -BeTrue
+        $ui.State.Control.StopRequested | Should -BeTrue
+        $ui.State.Phase = 'Idle'
+        Mock Confirm-DevKit { throw 'must not ask' }
+        Test-DevKitMayClose $ui | Should -BeTrue
+    }
+}
+
+Describe 'Winget setup' {
+    It 'offers the store page and another try when setup fails' {
+        Mock Start-DevKitTask {}
+        Mock Confirm-DevKit { $true }
+        Mock Open-DevKitUrl {}
+        $ui = New-TestUi git
+        $ui.State.WingetPath = ''
+        $ui.State.Queue.Enqueue(@{ Type = 'SetupFailed' })
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -like 'ms-windows-store:*9NBLGGH4NNS1' }
+        $ui.RetryButton.Visibility | Should -Be 'Visible'
+        Invoke-Click $ui.RetryButton
+        Should -Invoke Start-DevKitTask -Times 1 -ParameterFilter { $Function -eq 'Invoke-DevKitPrepareTask' }
+        $ui.RetryButton.Visibility | Should -Be 'Collapsed'
+    }
+}
+
+Describe 'My list' {
+    BeforeEach {
+        Mock Start-DevKitTask { & $Function -Queue $Ui.State.Queue @Parameters }
+        Mock Confirm-DevKit { $true }
+        Mock Open-DevKitUrl {}
+        Mock Set-DevKitClipboard {}
+    }
+
+    It 'replaces the selection, names skipped apps and starts no install' {
+        Mock Get-DevKitRemoteList { [pscustomobject]@{ Selected = @('go'); Skipped = @('oldtool') } }
+        Mock Invoke-DevKitInstall {}
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.LoadButton
+        Receive-DevKitEvents $ui
+        @($ui.State.Selected) | Should -Be 'go'
+        $ui.Rows.go.Check.IsChecked | Should -BeTrue
+        $ui.Rows.git.Check.IsChecked | Should -BeFalse
+        $ui.StatusText.Text | Should -Match 'oldtool'
+        Should -Invoke Invoke-DevKitInstall -Times 0
+    }
+    It 'shortens a long list of skipped apps' {
+        Mock Get-DevKitRemoteList { [pscustomobject]@{ Selected = @('go'); Skipped = @(1..200 | ForEach-Object { "unknown$_" }) } }
+        $ui = New-TestUi
+        Invoke-Click $ui.LoadButton
+        Receive-DevKitEvents $ui
+        $ui.StatusText.Text | Should -Match 'unknown5 \(\+195\)'
+        $ui.StatusText.Text | Should -Not -Match 'unknown6'
+    }
+    It 'keeps selections when loading fails with <_>' -ForEach 'ListNotFound', 'Network', 'InvalidList', 'InvalidUserName' {
+        $code = $_
+        Mock Get-DevKitRemoteList { throw $code }
+        $ui = New-TestUi git
+        Invoke-Click $ui.LoadButton
+        Receive-DevKitEvents $ui
+        @($ui.State.Selected) | Should -Be 'git'
+        $ui.State.Phase | Should -Be 'Idle'
+        $ui.StatusText.Text | Should -BeExactly (Get-DevKitText "error.$code")
+    }
+    It 'does nothing when the public notice is refused' {
+        Mock Confirm-DevKit { $false }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Should -Invoke Start-DevKitTask -Times 0
+    }
+    It 'walks through the first save without asking twice' {
+        Mock Get-DevKitRemoteState { 'NoRepo' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -like 'https://github.com/new?*' }
+        $ui.SaveButton.Content | Should -BeExactly (Get-DevKitText 'saveContinue')
+        Mock Get-DevKitRemoteState { 'NoFile' }
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -like 'https://github.com/ali/devkit-list/new/main?*git*' }
+        Should -Invoke Confirm-DevKit -Times 1 -Exactly
+        $ui.SaveButton.Content | Should -BeExactly (Get-DevKitText 'save')
+    }
+    It 'waits for a repository that GitHub shows late' {
+        Mock Start-Sleep {}
+        $script:answers = New-Object System.Collections.Generic.Queue[string]
+        'NoRepo', 'NoRepo', 'NoFile' | ForEach-Object { $script:answers.Enqueue($_) }
+        Mock Get-DevKitRemoteState { $script:answers.Dequeue() }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like 'https://github.com/new?*' }
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like '*/ali/devkit-list/new/main?*' }
+    }
+    It 'never sends the user back to create the repository after they said it is ready' {
+        Mock Start-Sleep {}
+        Mock Get-DevKitRemoteState { 'NoRepo' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like 'https://github.com/new?*' }
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like '*/ali/devkit-list/new/main?*' }
+        Get-Content $ui.State.LogPath -Raw | Should -Match 'list repository: NoFile'
+    }
+    It 'copies the list and opens the edit page for an existing file' {
+        Mock Get-DevKitRemoteState { 'HasFile' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Set-DevKitClipboard -Times 1 -ParameterFilter { $Text -ceq '{"version":1,"apps":["git"]}' }
+        Should -Invoke Open-DevKitUrl -Times 1 -ParameterFilter { $Url -like '*/edit/main/devkit.json' }
+        $ui.StatusText.Text | Should -BeExactly (Get-DevKitText 'saveHasFile')
+    }
+    It 'does not open the edit page when the clipboard is blocked' {
+        Mock Get-DevKitRemoteState { 'HasFile' }
+        Mock Set-DevKitClipboard { throw 'busy' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 0
+        $ui.StatusText.Text | Should -BeExactly (Get-DevKitText 'error.Clipboard')
+    }
+}
+
+Describe 'Background work' {
+    It 'installs through a real runspace while the window stays responsive' {
+        function Test-DevKitOnline { $true }
+        $env:FAKE_LOG = Join-Path $TestDrive 'calls.txt'
+        $env:FAKE_CODES = Join-Path $TestDrive 'codes.txt'
+        $env:FAKE_SECONDS = '2'
+        Set-Content $env:FAKE_CODES '0' -Encoding ASCII
+        $ui = New-TestUi git
+        $ui.State.WingetPath = (Resolve-Path "$PSScriptRoot/fixtures/fake-winget.cmd").Path
+        Start-DevKitTimer $ui
+        Invoke-Click $ui.InstallButton
+        $limit = [DateTime]::UtcNow.AddSeconds(30)
+        $turns = 0
+        while ($ui.State.Phase -ne 'Done' -and [DateTime]::UtcNow -lt $limit) {
+            $ui.Window.Dispatcher.Invoke([action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
+            $turns++
+            Start-Sleep -Milliseconds 20
+        }
+        Stop-DevKitUi $ui
+        $ui.State.Phase | Should -Be 'Done'
+        $ui.State.Results.git.Status | Should -Be 'Installed'
+        $turns | Should -BeGreaterThan 20
+    }
+}

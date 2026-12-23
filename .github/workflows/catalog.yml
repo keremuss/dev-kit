@@ -1,0 +1,30 @@
+name: Catalog audit
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Check ids and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./build.ps1
+          $env:DEVKIT_NO_START = '1'
+          . ./dist/devkit.ps1
+          $winget = Initialize-DevKitWinget { param($m) Write-Host $m }
+          $json = ./tools/Test-CatalogIds.ps1 -WingetPath $winget | Out-String
+          Write-Host $json
+          ./tools/Update-CatalogIssue.ps1 -AuditJson $json
