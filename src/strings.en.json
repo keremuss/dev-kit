@@ -31,6 +31,7 @@
   "saveNoRepo": "Create the devkit-list repository on the page that opened, then come back and choose \"Repository is ready, continue\".",
   "saveNoFile": "Your list is filled in on the page that opened. Choose \"Commit changes\" there. GitHub may need a few minutes to show it.",
   "saveNoFileLong": "Your list is copied. On the page that opened, paste it with Ctrl+V and choose \"Commit changes\". GitHub may need a few minutes to show it.",
+  "pasteList": "Your new list is copied, but not saved yet.\n\nThe GitHub page that opens next does not show it: you see your old list or an empty box. Do this there:\n\n1. Click inside the text box\n2. Press Ctrl+A, then Ctrl+V\n3. Choose \"Commit changes\" twice",
   "saveHasFile": "Your list is copied. On the page that opened, replace everything with Ctrl+A, Ctrl+V and choose \"Commit changes\". GitHub may show the old list for a few minutes.",
   "progress": "Installing: {0} of {1} finished. You can keep using your computer.",
   "summary": "Finished. Succeeded: {0}, failed: {1}, not started: {2}.",

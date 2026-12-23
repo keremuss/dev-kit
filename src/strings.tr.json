@@ -31,6 +31,7 @@
   "saveNoRepo": "Açılan sayfada devkit-list deposunu oluştur, sonra buraya dönüp \"Depoyu oluşturdum, devam\" düğmesine bas.",
   "saveNoFile": "Listen açılan sayfada dolu geliyor. Orada \"Commit changes\" düğmesine bas. GitHub'da görünmesi birkaç dakika sürebilir.",
   "saveNoFileLong": "Listen kopyalandı. Açılan sayfaya Ctrl+V ile yapıştır ve \"Commit changes\" düğmesine bas. GitHub birkaç dakika geç gösterebilir.",
+  "pasteList": "Yeni listen kopyalandı ama henüz kaydedilmedi.\n\nBirazdan açılacak GitHub sayfasında yeni listen görünmez: eski listeni ya da boş bir kutu görürsün. Orada şunları yap:\n\n1. Yazı kutusunun içine tıkla\n2. Ctrl+A, sonra Ctrl+V tuşlarına bas\n3. İki kez \"Commit changes\" düğmesine bas",
   "saveHasFile": "Listen kopyalandı. Açılan sayfada Ctrl+A, Ctrl+V ile hepsini değiştir ve \"Commit changes\" düğmesine bas. GitHub birkaç dakika eski listeyi gösterebilir.",
   "progress": "Kuruluyor: {1} uygulamadan {0} tanesi bitti. Bu sırada bilgisayarını kullanabilirsin.",
   "summary": "Bitti. Başarılı: {0}, başarısız: {1}, başlatılmayan: {2}.",

@@ -28,6 +28,8 @@ Save your selection once, and get it back after every format.
 2. The first time, GitHub asks you to create a public repository named `devkit-list`. Create it, go back to DevKit and choose **Repository is ready, continue**.
 3. GitHub opens with the list filled in. Choose **Commit changes**.
 
+To change your list, select apps and choose **Save my list** again. This time GitHub shows your old list; the new one is on the clipboard. Click inside the box, press Ctrl+A and Ctrl+V, then choose **Commit changes**.
+
 After a format: run the command, type your user name, choose **Get my list**, then **Install**.
 
 DevKit never asks for a password or token. Your list is public and holds only app names from the catalog, never commands, so opening someone else's list cannot run code on your computer.

@@ -20,7 +20,7 @@ function Start-DevKit {
     try {
         if ((Test-DevKitAccountChanged $origin) -and -not (Confirm-DevKit (Get-DevKitText 'accountChanged'))) { return }
         $log = New-DevKitLog (Join-Path $env:LOCALAPPDATA 'DevKit\logs')
-        Write-DevKitLog $log INFO 'started' @{ windows = [string][Environment]::OSVersion.Version; powershell = [string]$PSVersionTable.PSVersion }
+        Write-DevKitLog $log INFO 'started' @{ version = $DevKitVersion; windows = [string][Environment]::OSVersion.Version; powershell = [string]$PSVersionTable.PSVersion }
         $ui = New-DevKitWindow (Get-DevKitCatalog)
         $ui.State.LogPath = $log
         $signal = New-DevKitShowSignal
