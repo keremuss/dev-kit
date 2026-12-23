@@ -24,4 +24,4 @@ Durum: ✅ yapıldı, ⬜ denenmedi. Son güncelleme: 2026-12-23, v0.2.0 öncesi
 | PostgreSQL varsayılan parolası ve dışarıdan bağlantıya kapalı olması | ⬜ | ⬜ |
 | Yalnızca klavyeyle kullanım ve Ekran Okuyucusu | ⬜ | ⬜ |
 
-v0.2'nin 66 yeni uygulaması bu tabloda değil: her biri `apps.yml` ile GitHub'ın Windows Server 2025 makinesinde gerçekten kurulur.
+v0.2'nin 66 yeni uygulamasından 64'ü 2026-12-23'te GitHub'ın Windows Server 2025 makinesinde sıfırdan kuruldu. Azure CLI ve MySQL o makinede hazır geldiği için denenmedi. Deneme isteğe bağlıdır: `apps.yml` elle başlatılır.

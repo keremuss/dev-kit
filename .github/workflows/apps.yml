@@ -1,13 +1,11 @@
 name: Apps
-# An app may enter the catalog only if it really installs on a clean Windows.
+# Really installs apps on a clean Windows. Started by hand, because it takes one machine per app.
 on:
-  pull_request:
-    paths: [catalog.json]
   workflow_dispatch:
     inputs:
       id:
-        description: One app id from catalog.json
-        required: true
+        description: One app id. Empty means every app that is new or changed since the latest release.
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -27,15 +25,16 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - id: pick
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
           ONE: ${{ inputs.id }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:ONE) { $ids = ConvertTo-Json -InputObject @($env:ONE) -Compress }
           else {
             $old = Join-Path $env:RUNNER_TEMP 'old.json'
-            $text = (git show "$($env:BASE):catalog.json") -join "`n"
-            if ($LASTEXITCODE -ne 0) { throw 'The base catalog could not be read.' }
+            $release = git describe --tags --abbrev=0 --exclude '*-*' HEAD
+            if ($LASTEXITCODE -ne 0) { throw 'No release found to compare with.' }
+            $text = (git show "$($release):catalog.json") -join "`n"
+            if ($LASTEXITCODE -ne 0) { throw 'The released catalog could not be read.' }
             [IO.File]::WriteAllText($old, $text)
             $ids = ./tools/Get-ChangedApps.ps1 -OldPath $old -NewPath catalog.json
           }

@@ -13,7 +13,7 @@
    - `category`: `editors`, `languages`, `terminal`, `cloud`, `network`, `ai`, `databases` or `daily`.
    - `note` (optional): `reboot`, `defaultPassword` or `noPassword`.
    - `track` (only if the winget id contains the major version): `{"prefix":"Vendor.App.","current":3,"suffix":"","step":1}`. The weekly audit uses it to find newer versions.
-3. Open a pull request. CI really installs every new app on a clean Windows; an app that does not install there is not added.
+3. Open a pull request and say whether you installed the app with DevKit. The maintainer can also try it on a clean Windows with the **Apps** workflow.
 
 The app must install silently, must accept being installed by an administrator, and must be useful to developers, at work or on a freshly formatted PC.
 

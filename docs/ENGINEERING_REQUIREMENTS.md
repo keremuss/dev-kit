@@ -16,7 +16,7 @@ sunucusu, veritabanı, kullanıcı hesabı ve merkezi verisi yoktur. Bir koşul 
 | Dağıtık izleme | NOT REQUIRED | Tek süreç. Her satırdaki `run` ve `attempt` yeterli. |
 | Yedekleme ve kurtarma | SHOULD | Kod ve sürümler GitHub'da, kullanıcı listesi kendi hesabında. Merkezi veri olmadığından RPO/RTO tanımsız. |
 | Yük dengeleme | NOT REQUIRED | Dağıtımı GitHub Releases yapar. |
-| CI/CD ve test | MUST | `ci.yml`, `release.yml`; `apps.yml` yeni uygulamaları temiz makinede gerçekten kurar; ön sürüm etiketi staging görevini görür, geri dönüş `SECURITY.md`'de. |
+| CI/CD ve test | MUST | `ci.yml`, `release.yml`; `apps.yml` elle başlatılır ve yeni uygulamaları temiz makinede gerçekten kurar; ön sürüm etiketi staging görevini görür, geri dönüş `SECURITY.md`'de. |
 
 ## Diğer bölümler
 

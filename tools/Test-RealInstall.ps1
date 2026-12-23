@@ -32,3 +32,4 @@ Get-Footprint | Where-Object { $before -notcontains $_ -and $_ -match "^port|$([
 $last = $events[$events.Count - 1]
 "RESULT $Id $($last.Status) $($last.Reason)"
 if ($last.Status -notin 'Installed', 'NeedsReboot') { exit 1 }
+exit 0 # Otherwise the exit code of 'winget list' above would count as the result.
