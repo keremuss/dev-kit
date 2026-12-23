@@ -203,7 +203,7 @@ function Invoke-DevKitAction($Source, [string]$Action) {
                 if (-not $state.SaveUser -and -not (Confirm-DevKit (Get-DevKitText 'savePublic'))) { return }
                 $state.Phase = 'Loading'
                 $ui.StatusText.Text = Get-DevKitText 'saveChecking'
-                Start-DevKitTask $ui 'Invoke-DevKitSaveTask' @{ UserName = $name }
+                Start-DevKitTask $ui 'Invoke-DevKitSaveTask' @{ UserName = $name; Created = [bool]$state.SaveUser }
             }
             'Install' { if ($idle -and $state.Selected.Count -and $state.WingetPath) { Start-DevKitInstall $ui @($state.Selected) } }
             'Stop' { $state.Control.StopRequested = $true }
@@ -269,7 +269,11 @@ function Receive-DevKitEvent([hashtable]$Ui, $Message) {
             else { Get-DevKitText 'loaded' $state.Selected.Count }
         }
         'ListFailed' { $state.Phase = 'Idle'; Show-DevKitError $Ui $Message.Error }
-        'SaveState' { $state.Phase = 'Idle'; Open-DevKitSavePage $Ui $Message.State $Message.UserName }
+        'SaveState' {
+            $state.Phase = 'Idle'
+            Write-DevKitLog $state.LogPath INFO "list repository: $($Message.State)"
+            Open-DevKitSavePage $Ui $Message.State $Message.UserName
+        }
         'Offline' { $state.Phase = 'Idle'; $Ui.StatusText.Text = Get-DevKitText 'offline' }
         'App' {
             $state.Results[$Message.Event.AppId] = $Message.Event

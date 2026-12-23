@@ -286,6 +286,33 @@ Describe 'My list' {
         Should -Invoke Confirm-DevKit -Times 1 -Exactly
         $ui.SaveButton.Content | Should -BeExactly (Get-DevKitText 'save')
     }
+    It 'waits for a repository that GitHub shows late' {
+        Mock Start-Sleep {}
+        $script:answers = New-Object System.Collections.Generic.Queue[string]
+        'NoRepo', 'NoRepo', 'NoFile' | ForEach-Object { $script:answers.Enqueue($_) }
+        Mock Get-DevKitRemoteState { $script:answers.Dequeue() }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like 'https://github.com/new?*' }
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like '*/ali/devkit-list/new/main?*' }
+    }
+    It 'never sends the user back to create the repository after they said it is ready' {
+        Mock Start-Sleep {}
+        Mock Get-DevKitRemoteState { 'NoRepo' }
+        $ui = New-TestUi git
+        $ui.UserNameBox.Text = 'ali'
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Invoke-Click $ui.SaveButton
+        Receive-DevKitEvents $ui
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like 'https://github.com/new?*' }
+        Should -Invoke Open-DevKitUrl -Times 1 -Exactly -ParameterFilter { $Url -like '*/ali/devkit-list/new/main?*' }
+        Get-Content $ui.State.LogPath -Raw | Should -Match 'list repository: NoFile'
+    }
     It 'copies the list and opens the edit page for an existing file' {
         Mock Get-DevKitRemoteState { 'HasFile' }
         $ui = New-TestUi git

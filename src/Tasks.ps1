@@ -18,8 +18,18 @@ function Invoke-DevKitLoadTask($Queue, [string]$UserName, [object[]]$Catalog) {
     catch { $Queue.Enqueue(@{ Type = 'ListFailed'; Error = $_.Exception.Message }) }
 }
 
-function Invoke-DevKitSaveTask($Queue, [string]$UserName) {
-    try { $Queue.Enqueue(@{ Type = 'SaveState'; State = Get-DevKitRemoteState $UserName; UserName = $UserName }) }
+# $Created: the user says the repository exists. GitHub can show a new one some seconds late, so wait for it,
+# then believe the user: sending them back to create it again would be a dead end.
+function Invoke-DevKitSaveTask($Queue, [string]$UserName, [bool]$Created) {
+    try {
+        $state = Get-DevKitRemoteState $UserName
+        for ($try = 1; $Created -and $state -eq 'NoRepo' -and $try -le 5; $try++) {
+            Start-Sleep -Seconds 2
+            $state = Get-DevKitRemoteState $UserName
+        }
+        if ($Created -and $state -eq 'NoRepo') { $state = 'NoFile' }
+        $Queue.Enqueue(@{ Type = 'SaveState'; State = $state; UserName = $UserName })
+    }
     catch { $Queue.Enqueue(@{ Type = 'ListFailed'; Error = $_.Exception.Message }) }
 }
 
