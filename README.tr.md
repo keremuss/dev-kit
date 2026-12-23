@@ -4,6 +4,8 @@
 
 Bilgisayara format mı attın? CMD'ye tek satır yapıştır, yazılımcı araçlarını işaretle, hepsini son sürümleriyle tek tıkla kur.
 
+> **Erken sürüm.** DevKit hâlâ geliştiriliyor: uygulama listesi kısa ve yeni kurulmuş bir Windows'ta henüz denenmedi.
+
 ![DevKit penceresi](docs/screenshot-tr.png)
 
 ## Başla

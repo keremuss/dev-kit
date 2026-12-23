@@ -10,7 +10,8 @@ Durum: ✅ yapıldı, ⬜ denenmedi. Son güncelleme: 2026-12-23, v0.1.0 öncesi
 | 30 kimliğin winget'te bulunması | ✅ geliştirme makinesi | ⬜ |
 | Yerel dosyayla açılış ve UAC onayı | ✅ geliştirme makinesi | ⬜ |
 | Bir uygulamanın (7-Zip) pencereden kurulması | ✅ geliştirme makinesi | ⬜ |
-| README komutuyla açılış, UAC reddi | ⬜ | ⬜ |
+| README komutuyla açılış (v0.1.0) | ✅ geliştirme makinesi | ⬜ |
+| UAC reddi | ⬜ | ⬜ |
 | winget'siz temiz Windows'ta açılış | ⬜ | ⬜ |
 | 30 uygulamanın gerçekten kurulması | ⬜ | ⬜ |
 | Docker sonrası yeniden başlatma | ⬜ | ⬜ |
