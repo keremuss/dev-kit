@@ -4,6 +4,8 @@
 
 Just formatted your PC? Paste one line into CMD, tick your developer tools, and install them all in their latest versions with one click.
 
+> **Early version.** DevKit is still being developed: the app list is short and it has not been tried on a freshly installed Windows yet.
+
 ![DevKit window](docs/screenshot-en.png)
 
 ## Start
